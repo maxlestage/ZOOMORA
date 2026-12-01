@@ -1,4 +1,4 @@
-//! The playable demo of the home page: a tiny 2D ZOOMI, three lanes, trains to dodge,
+//! The playable demo of the home page: a tiny 2D ZOOMORA, three lanes, trains to dodge,
 //! barriers to jump, bars to slide under and coins to grab. Pure logic, the same on
 //! the server (tests) and in the browser (drawn on a canvas by `client::runner`).
 

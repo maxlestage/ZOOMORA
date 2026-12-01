@@ -13,8 +13,8 @@ use super::{all_in, on, on_passive, random, reduced_motion, request_frame, stora
 use crate::content::{HEROES, Species, WORLDS};
 use crate::game::{Action, Event, Game, HORIZON, Kind, State};
 
-const BEST_KEY: &str = "zoomi-best";
-const HERO_KEY: &str = "zoomi-hero";
+const BEST_KEY: &str = "zoomora-best";
+const HERO_KEY: &str = "zoomora-hero";
 /// The camera, in metres behind the hero.
 const CAM: f64 = 5.5;
 /// Width of a lane, in metres.

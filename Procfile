@@ -1,1 +1,1 @@
-web: ./target/release/zoomi
+web: ./target/release/zoomora

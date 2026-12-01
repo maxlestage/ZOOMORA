@@ -1,5 +1,5 @@
 # Publishes the site on GitHub Pages: the Rust server renders every page into static
-# files (`zoomi export`), with the WebAssembly bundle and the PWA.
+# files (`zoomora export`), with the WebAssembly bundle and the PWA.
 #
 # Setup, once (from a phone too): GitHub → the repository → Settings → Pages →
 # Source: "GitHub Actions". The site is then at https://<owner>.github.io/<repository>/.
@@ -42,7 +42,7 @@ jobs:
           curl -sSfL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${version}/wasm-bindgen-${version}-x86_64-unknown-linux-musl.tar.gz" \
             | tar -xz --strip-components=1 -C "$HOME/.cargo/bin"
           wasm-bindgen --target web --no-typescript --remove-name-section --remove-producers-section \
-            --out-dir pkg target/wasm32-unknown-unknown/wasm-release/zoomi.wasm
+            --out-dir pkg target/wasm32-unknown-unknown/wasm-release/zoomora.wasm
       - name: Static export
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}

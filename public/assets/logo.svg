@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64">
   <g fill="#ffd23f"><rect x="0" y="20" width="26" height="6" rx="3"/><rect x="6" y="32" width="20" height="6" rx="3" fill="#ff5fa2"/><rect x="12" y="44" width="14" height="6" rx="3" fill="#6ec3ff"/></g>
-  <text x="34" y="52" font-family="Fredoka, Nunito, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="52" letter-spacing="1" fill="#1b1036">ZOOMI</text>
-  <circle cx="226" cy="14" r="7" fill="#ff5fa2"/>
+  <text x="34" y="52" font-family="Fredoka, Nunito, Arial Rounded MT Bold, sans-serif" font-weight="700" font-size="52" textLength="268" lengthAdjust="spacingAndGlyphs" fill="#1b1036">ZOOMORA</text>
+  <circle cx="310" cy="14" r="7" fill="#ff5fa2"/>
 </svg>

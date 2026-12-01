@@ -1,9 +1,9 @@
-//! Everything the site says about ZOOMI, in French, English and Spanish.
+//! Everything the site says about ZOOMORA, in French, English and Spanish.
 
 use crate::i18n::Tx;
 
-pub const NAME: &str = "ZOOMI";
-pub const TAGLINE: &str = "Run fast. Explore more. Be ZOOMI.";
+pub const NAME: &str = "ZOOMORA";
+pub const TAGLINE: &str = "Run fast. Explore more. Be ZOOMORA.";
 pub const REPO: &str = "https://github.com/maxlestage/ZOOMI";
 pub const BRAND: &str = "#ff5fa2";
 pub const NIGHT: &str = "#1b1036";
@@ -14,14 +14,14 @@ pub mod ui {
     use crate::i18n::Tx;
 
     pub const META_TITLE: Tx = Tx(
-        "ZOOMI — Le jeu de course infini",
-        "ZOOMI — The endless runner",
-        "ZOOMI — El juego de carreras infinitas",
+        "ZOOMORA — Le jeu de course infini",
+        "ZOOMORA — The endless runner",
+        "ZOOMORA — El juego de carreras infinitas",
     );
     pub const META_DESC: Tx = Tx(
-        "ZOOMI, le jeu de course infinie sur iOS et Android : de petits héros adorables, huit mondes vivants, des bonus fous, des poursuites de boss et une progression riche.",
-        "ZOOMI, the endless runner for iOS and Android: adorable little heroes, eight living worlds, wild power-ups, boss chases and a rich progression.",
-        "ZOOMI, el juego de carreras infinitas para iOS y Android: pequeños héroes adorables, ocho mundos vivos, potenciadores locos, persecuciones de jefes y una progresión rica.",
+        "ZOOMORA, le jeu de course infinie sur iOS et Android : de petits héros adorables, huit mondes vivants, des bonus fous, des poursuites de boss et une progression riche.",
+        "ZOOMORA, the endless runner for iOS and Android: adorable little heroes, eight living worlds, wild power-ups, boss chases and a rich progression.",
+        "ZOOMORA, el juego de carreras infinitas para iOS y Android: pequeños héroes adorables, ocho mundos vivos, potenciadores locos, persecuciones de jefes y una progresión rica.",
     );
     pub const SKIP: Tx = Tx("Aller au contenu", "Skip to content", "Ir al contenido");
     pub const MENU: Tx = Tx("Menu", "Menu", "Menú");
@@ -49,7 +49,7 @@ pub mod ui {
     pub const ROTATE: [Tx; 3] = [
         Tx("Cours vite.", "Run fast.", "Corre rápido."),
         Tx("Explore plus.", "Explore more.", "Explora más."),
-        Tx("Sois ZOOMI.", "Be ZOOMI.", "Sé ZOOMI."),
+        Tx("Sois ZOOMORA.", "Be ZOOMORA.", "Sé ZOOMORA."),
     ];
     pub const HERO_EYEBROW: Tx = Tx(
         "Jeu mobile arcade · iOS & Android",
@@ -80,15 +80,15 @@ pub mod ui {
         "Fácil de empezar, difícil de soltar.",
     );
     pub const PILLARS_LEAD: Tx = Tx(
-        "ZOOMI repose sur cinq piliers, pour qu’on ait toujours envie de faire « juste une dernière course ».",
-        "ZOOMI stands on five pillars, so you always want “just one more run”.",
-        "ZOOMI se apoya en cinco pilares, para que siempre quieras «solo una carrera más».",
+        "ZOOMORA repose sur cinq piliers, pour qu’on ait toujours envie de faire « juste une dernière course ».",
+        "ZOOMORA stands on five pillars, so you always want “just one more run”.",
+        "ZOOMORA se apoya en cinco pilares, para que siempre quieras «solo una carrera más».",
     );
     pub const DEMO_EYEBROW: Tx = Tx("Démo jouable", "Playable demo", "Demo jugable");
     pub const DEMO_TITLE: Tx = Tx(
-        "Essaie ZOOMI tout de suite.",
-        "Try ZOOMI right now.",
-        "Prueba ZOOMI ahora mismo.",
+        "Essaie ZOOMORA tout de suite.",
+        "Try ZOOMORA right now.",
+        "Prueba ZOOMORA ahora mismo.",
     );
     pub const DEMO_LEAD: Tx = Tx(
         "Une version 2D miniature du jeu, écrite en Rust et compilée en WebAssembly. Glisse sur l’écran, ou utilise les flèches du clavier.",
@@ -141,9 +141,9 @@ pub mod ui {
         "Ocho mundos, ocho ambientes.",
     );
     pub const WORLDS_LEAD: Tx = Tx(
-        "ZOOMI ne se limite pas à courir dans une ville : chaque monde a son identité, sa musique, ses obstacles, ses secrets et ses collectibles.",
-        "ZOOMI is not just running through a city: every world has its identity, its music, its obstacles, its secrets and its collectibles.",
-        "ZOOMI no es solo correr por una ciudad: cada mundo tiene su identidad, su música, sus obstáculos, sus secretos y sus coleccionables.",
+        "ZOOMORA ne se limite pas à courir dans une ville : chaque monde a son identité, sa musique, ses obstacles, ses secrets et ses collectibles.",
+        "ZOOMORA is not just running through a city: every world has its identity, its music, its obstacles, its secrets and its collectibles.",
+        "ZOOMORA no es solo correr por una ciudad: cada mundo tiene su identidad, su música, sus obstáculos, sus secretos y sus coleccionables.",
     );
     pub const BOSS: Tx = Tx("Boss", "Boss", "Jefe");
     pub const UNLOCK: Tx = Tx("Déblocage", "Unlock", "Desbloqueo");
@@ -154,9 +154,9 @@ pub mod ui {
         "Corre. Llega el jefe.",
     );
     pub const BOSS_LEAD: Tx = Tx(
-        "Les poursuites de boss sont la signature de ZOOMI : le boss n’est pas une simple image derrière toi, il change le parcours.",
-        "Boss chases are ZOOMI’s signature: the boss is not just a picture behind you, it changes the track.",
-        "Las persecuciones de jefes son la firma de ZOOMI: el jefe no es una simple imagen detrás de ti, cambia el recorrido.",
+        "Les poursuites de boss sont la signature de ZOOMORA : le boss n’est pas une simple image derrière toi, il change le parcours.",
+        "Boss chases are ZOOMORA’s signature: the boss is not just a picture behind you, it changes the track.",
+        "Las persecuciones de jefes son la firma de ZOOMORA: el jefe no es una simple imagen detrás de ti, cambia el recorrido.",
     );
     pub const FEATURES_TITLE: Tx = Tx(
         "Dix idées que tu ne trouveras nulle part ailleurs.",
@@ -164,14 +164,14 @@ pub mod ui {
         "Diez ideas que no encontrarás en ningún otro sitio.",
     );
     pub const FEATURES_LEAD: Tx = Tx(
-        "Ce qui donne à ZOOMI une identité plus forte qu’un simple runner.",
-        "What gives ZOOMI a stronger identity than just another runner.",
-        "Lo que da a ZOOMI una identidad más fuerte que la de un simple runner.",
+        "Ce qui donne à ZOOMORA une identité plus forte qu’un simple runner.",
+        "What gives ZOOMORA a stronger identity than just another runner.",
+        "Lo que da a ZOOMORA una identidad más fuerte que la de un simple runner.",
     );
     pub const CTA_TITLE: Tx = Tx(
-        "Le monde de ZOOMI n’attend que toi.",
-        "The world of ZOOMI is waiting for you.",
-        "El mundo de ZOOMI te está esperando.",
+        "Le monde de ZOOMORA n’attend que toi.",
+        "The world of ZOOMORA is waiting for you.",
+        "El mundo de ZOOMORA te está esperando.",
     );
     pub const CTA_LEAD: Tx = Tx(
         "Chaque course est une nouvelle occasion de battre ton record, de découvrir un secret ou de débloquer une récompense.",
@@ -312,9 +312,9 @@ pub const HEROES: [Hero; 8] = [
             "Pequeño zorro veloz",
         ),
         bio: Tx(
-            "Le premier héros de ZOOMI. Toujours pressé, jamais fatigué, il connaît chaque raccourci de ZOOMI CITY.",
-            "ZOOMI’s very first hero. Always in a hurry, never tired, he knows every shortcut of ZOOMI CITY.",
-            "El primer héroe de ZOOMI. Siempre con prisa, nunca cansado, conoce cada atajo de ZOOMI CITY.",
+            "Le premier héros de ZOOMORA. Toujours pressé, jamais fatigué, il connaît chaque raccourci de ZOOMORA CITY.",
+            "ZOOMORA’s very first hero. Always in a hurry, never tired, he knows every shortcut of ZOOMORA CITY.",
+            "El primer héroe de ZOOMORA. Siempre con prisa, nunca cansado, conoce cada atajo de ZOOMORA CITY.",
         ),
         colors: ("#ff8a3d", "#fff3e6", "#ffd23f"),
         level: 1,
@@ -524,7 +524,7 @@ pub struct World {
 pub const WORLDS: [World; 8] = [
     World {
         id: "city",
-        name: "ZOOMI CITY",
+        name: "ZOOMORA CITY",
         emoji: "🏙️",
         text: Tx(
             "Une ville vivante : trains, rues, rooftops et néons qui clignotent toute la nuit.",
@@ -1193,9 +1193,9 @@ pub const LEVELS: [(u32, &str, Tx); 9] = [
         1,
         "🦊",
         Tx(
-            "Zippy et ZOOMI CITY",
-            "Zippy and ZOOMI CITY",
-            "Zippy y ZOOMI CITY",
+            "Zippy et ZOOMORA CITY",
+            "Zippy and ZOOMORA CITY",
+            "Zippy y ZOOMORA CITY",
         ),
     ),
     (
@@ -1902,9 +1902,9 @@ pub const V1: [(&str, Tx, &str); 17] = [
 ];
 
 pub const V1_LEAD: Tx = Tx(
-    "ZOOMI V1 : un véritable jeu, pas une simple démonstration. Un objectif de contenu ambitieux, réparti par étapes de développement et de tests.",
-    "ZOOMI V1: a real game, not just a demo. An ambitious content goal, delivered in development and testing stages.",
-    "ZOOMI V1: un juego de verdad, no una simple demo. Un objetivo de contenido ambicioso, repartido en etapas de desarrollo y pruebas.",
+    "ZOOMORA V1 : un véritable jeu, pas une simple démonstration. Un objectif de contenu ambitieux, réparti par étapes de développement et de tests.",
+    "ZOOMORA V1: a real game, not just a demo. An ambitious content goal, delivered in development and testing stages.",
+    "ZOOMORA V1: un juego de verdad, no una simple demo. Un objetivo de contenido ambicioso, repartido en etapas de desarrollo y pruebas.",
 );
 
 pub const STEPS: [(&str, Tx, Tx); 5] = [
@@ -1959,7 +1959,11 @@ pub const STEPS: [(&str, Tx, Tx); 5] = [
 
 pub const FAQ: [(Tx, Tx); 10] = [
     (
-        Tx("Qu’est-ce que ZOOMI ?", "What is ZOOMI?", "¿Qué es ZOOMI?"),
+        Tx(
+            "Qu’est-ce que ZOOMORA ?",
+            "What is ZOOMORA?",
+            "¿Qué es ZOOMORA?",
+        ),
         Tx(
             "Un jeu mobile arcade de course infinie en 3D : ton petit héros court sans arrêt dans des mondes colorés, et tu le diriges avec des gestes simples.",
             "A 3D arcade endless runner for mobile: your little hero runs non-stop through colourful worlds, and you steer with simple gestures.",
@@ -2005,9 +2009,9 @@ pub const FAQ: [(Tx, Tx); 10] = [
             "¿Cuántos héroes y mundos?",
         ),
         Tx(
-            "La version 1 vise 10 héros et 3 mondes, puis la collection grandit à chaque saison jusqu’aux 8 mondes de ZOOMI.",
-            "Version 1 aims for 10 heroes and 3 worlds, then the collection grows every season up to ZOOMI’s 8 worlds.",
-            "La versión 1 apunta a 10 héroes y 3 mundos, y la colección crece cada temporada hasta los 8 mundos de ZOOMI.",
+            "La version 1 vise 10 héros et 3 mondes, puis la collection grandit à chaque saison jusqu’aux 8 mondes de ZOOMORA.",
+            "Version 1 aims for 10 heroes and 3 worlds, then the collection grows every season up to ZOOMORA’s 8 worlds.",
+            "La versión 1 apunta a 10 héroes y 3 mundos, y la colección crece cada temporada hasta los 8 mundos de ZOOMORA.",
         ),
     ),
     (
@@ -2041,17 +2045,17 @@ pub const FAQ: [(Tx, Tx); 10] = [
             "¿Es apto para niños?",
         ),
         Tx(
-            "ZOOMI est pensé pour tous : pas de violence, des personnages tout ronds et des réglages d’accessibilité.",
-            "ZOOMI is made for everyone: no violence, round friendly characters and accessibility settings.",
-            "ZOOMI está pensado para todos: sin violencia, personajes redondos y ajustes de accesibilidad.",
+            "ZOOMORA est pensé pour tous : pas de violence, des personnages tout ronds et des réglages d’accessibilité.",
+            "ZOOMORA is made for everyone: no violence, round friendly characters and accessibility settings.",
+            "ZOOMORA está pensado para todos: sin violencia, personajes redondos y ajustes de accesibilidad.",
         ),
     ),
     (
         Tx("Quand sort-il ?", "When does it come out?", "¿Cuándo sale?"),
         Tx(
-            "ZOOMI est en développement. Installe ce site sur ton écran d’accueil pour suivre les nouvelles.",
-            "ZOOMI is in development. Install this site on your home screen to follow the news.",
-            "ZOOMI está en desarrollo. Instala este sitio en tu pantalla de inicio para seguir las novedades.",
+            "ZOOMORA est en développement. Installe ce site sur ton écran d’accueil pour suivre les nouvelles.",
+            "ZOOMORA is in development. Install this site on your home screen to follow the news.",
+            "ZOOMORA está en desarrollo. Instala este sitio en tu pantalla de inicio para seguir las novedades.",
         ),
     ),
     (
@@ -2072,9 +2076,9 @@ pub const FAQ: [(Tx, Tx); 10] = [
 
 pub const PRESS_TEXT: [Tx; 4] = [
     Tx(
-        "ZOOMI est un jeu de course infinie en 3D dans lequel de petits héros adorables parcourent des mondes extraordinaires remplis d’obstacles, de trésors, de surprises et de secrets.",
-        "ZOOMI is a 3D endless runner in which adorable little heroes race through extraordinary worlds full of obstacles, treasures, surprises and secrets.",
-        "ZOOMI es un juego de carreras infinitas en 3D en el que pequeños héroes adorables recorren mundos extraordinarios llenos de obstáculos, tesoros, sorpresas y secretos.",
+        "ZOOMORA est un jeu de course infinie en 3D dans lequel de petits héros adorables parcourent des mondes extraordinaires remplis d’obstacles, de trésors, de surprises et de secrets.",
+        "ZOOMORA is a 3D endless runner in which adorable little heroes race through extraordinary worlds full of obstacles, treasures, surprises and secrets.",
+        "ZOOMORA es un juego de carreras infinitas en 3D en el que pequeños héroes adorables recorren mundos extraordinarios llenos de obstáculos, tesoros, sorpresas y secretos.",
     ),
     Tx(
         "Saute, glisse, esquive, accélère et découvre des parcours toujours plus surprenants. Explore des villes futuristes, des forêts enchantées, des îles tropicales, des mondes sucrés et des galaxies mystérieuses.",
@@ -2087,9 +2091,9 @@ pub const PRESS_TEXT: [Tx; 4] = [
         "Colecciona personajes, desbloquea trajes, mejora tus potenciadores, descubre pasajes secretos, enfréntate a criaturas gigantes y construye tu propia aventura.",
     ),
     Tx(
-        "Chaque course est une nouvelle occasion de battre ton record, de découvrir un secret ou de débloquer une récompense. Le monde de ZOOMI n’attend que toi. 🐾",
-        "Every run is a new chance to beat your record, find a secret or unlock a reward. The world of ZOOMI is waiting for you. 🐾",
-        "Cada carrera es una nueva ocasión de batir tu récord, descubrir un secreto o desbloquear una recompensa. El mundo de ZOOMI te está esperando. 🐾",
+        "Chaque course est une nouvelle occasion de battre ton record, de découvrir un secret ou de débloquer une récompense. Le monde de ZOOMORA n’attend que toi. 🐾",
+        "Every run is a new chance to beat your record, find a secret or unlock a reward. The world of ZOOMORA is waiting for you. 🐾",
+        "Cada carrera es una nueva ocasión de batir tu récord, descubrir un secreto o desbloquear una recompensa. El mundo de ZOOMORA te está esperando. 🐾",
     ),
 ];
 
@@ -2137,7 +2141,7 @@ pub const FACTS: [(Tx, Tx); 6] = [
 ];
 
 pub const PALETTE: [(&str, &str); 6] = [
-    ("Zoomi Pink", "#ff5fa2"),
+    ("Zoomora Pink", "#ff5fa2"),
     ("Sunny", "#ffd23f"),
     ("Fox", "#ff8a3d"),
     ("Mint", "#4fd8b0"),
@@ -2256,9 +2260,9 @@ pub const LEGAL: [(Tx, Tx); 4] = [
     (
         Tx("Éditeur", "Publisher", "Editor"),
         Tx(
-            "ZOOMI, projet de jeu indépendant. Contact : via le dépôt GitHub du projet.",
-            "ZOOMI, an independent game project. Contact: through the project’s GitHub repository.",
-            "ZOOMI, proyecto de juego independiente. Contacto: a través del repositorio GitHub del proyecto.",
+            "ZOOMORA, projet de jeu indépendant. Contact : via le dépôt GitHub du projet.",
+            "ZOOMORA, an independent game project. Contact: through the project’s GitHub repository.",
+            "ZOOMORA, proyecto de juego independiente. Contacto: a través del repositorio GitHub del proyecto.",
         ),
     ),
     (
@@ -2272,17 +2276,17 @@ pub const LEGAL: [(Tx, Tx); 4] = [
     (
         Tx("Nom du jeu", "Game name", "Nombre del juego"),
         Tx(
-            "ZOOMI est un nom de travail : le nom définitif pourra changer après les vérifications de marques.",
-            "ZOOMI is a working title: the final name may change after trademark checks.",
-            "ZOOMI es un nombre provisional: el nombre definitivo podrá cambiar tras verificar las marcas.",
+            "Le nom ZOOMORA remplace le nom de travail ZOOMI ; il fera l’objet de vérifications de marques avant la sortie du jeu.",
+            "The name ZOOMORA replaces the working title ZOOMI; trademark checks will be made before the game is released.",
+            "El nombre ZOOMORA sustituye al nombre provisional ZOOMI; se verificarán las marcas antes del lanzamiento del juego.",
         ),
     ),
     (
         Tx("Propriété", "Ownership", "Propiedad"),
         Tx(
-            "Les personnages, mondes, textes et illustrations de ZOOMI sont protégés. Toute reproduction sans autorisation est interdite.",
-            "ZOOMI’s characters, worlds, texts and artwork are protected. Any reproduction without permission is forbidden.",
-            "Los personajes, mundos, textos e ilustraciones de ZOOMI están protegidos. Se prohíbe toda reproducción sin autorización.",
+            "Les personnages, mondes, textes et illustrations de ZOOMORA sont protégés. Toute reproduction sans autorisation est interdite.",
+            "ZOOMORA’s characters, worlds, texts and artwork are protected. Any reproduction without permission is forbidden.",
+            "Los personajes, mundos, textos e ilustraciones de ZOOMORA están protegidos. Se prohíbe toda reproducción sin autorización.",
         ),
     ),
 ];

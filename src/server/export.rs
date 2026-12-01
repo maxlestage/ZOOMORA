@@ -1,4 +1,4 @@
-//! `zoomi export <dir>`: the whole site as static files, for GitHub Pages or any static
+//! `zoomora export <dir>`: the whole site as static files, for GitHub Pages or any static
 //! host. Every page comes from the server itself, through Paquets' in-memory test
 //! client (`app.test()`), so both are identical.
 //!

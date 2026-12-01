@@ -1,6 +1,6 @@
 {
-  "name": "ZOOMI",
-  "description": "ZOOMI, the endless runner: the presentation website, written in Rust with Paquets (server-rendered pages, WebAssembly islands, a playable 2D demo, PWA).",
+  "name": "ZOOMORA",
+  "description": "ZOOMORA, the endless runner: the presentation website, written in Rust with Paquets (server-rendered pages, WebAssembly islands, a playable 2D demo, PWA).",
   "repository": "https://github.com/maxlestage/ZOOMI",
   "logo": "https://raw.githubusercontent.com/maxlestage/ZOOMI/master/public/assets/icon-192.png",
   "keywords": ["rust", "paquets", "wasm", "game", "pwa"],

@@ -1,5 +1,5 @@
 //! Every page of the site, written with active (through Paquets' prelude). Mobile
-//! first: one column by default, more on wider screens (`public/zoomi.css`).
+//! first: one column by default, more on wider screens (`public/zoomora.css`).
 
 use paquets::prelude::*;
 
@@ -69,7 +69,7 @@ fn words(text: &str) -> Element {
     root
 }
 
-/// Each letter jumps in turn, forever (the big ZOOMI).
+/// Each letter jumps in turn, forever (the big ZOOMORA).
 fn bouncy(text: &str, class: &str) -> Element {
     span()
         .class(format!("bouncy {class}"))
@@ -305,7 +305,7 @@ fn layout(ctx: &Ctx<'_>, title: &str, description: &str, content: Element) -> Pa
             r##"<meta name="color-scheme" content="light dark"/>"##,
             r##"<meta name="apple-mobile-web-app-capable" content="yes"/>"##,
             r##"<meta name="mobile-web-app-capable" content="yes"/>"##,
-            r##"<meta name="apple-mobile-web-app-title" content="ZOOMI"/>"##,
+            r##"<meta name="apple-mobile-web-app-title" content="ZOOMORA"/>"##,
             r##"<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>"##,
             r##"<link rel="icon" href="{icon}" type="image/svg+xml"/>"##,
             r##"<link rel="apple-touch-icon" href="{touch}"/>"##,
@@ -334,7 +334,11 @@ fn layout(ctx: &Ctx<'_>, title: &str, description: &str, content: Element) -> Pa
         .view_transitions()
         .prefetch(Prefetch::Hover)
         .stylesheet(FONTS)
-        .stylesheet(format!("{}?v={}", link("/zoomi.css"), ctx.site.css_version))
+        .stylesheet(format!(
+            "{}?v={}",
+            link("/zoomora.css"),
+            ctx.site.css_version
+        ))
         .head(head)
         .body(root)
 }
@@ -412,7 +416,7 @@ fn navbar(ctx: &Ctx<'_>) -> Element {
             .child(
                 a().class("nav__logo")
                     .href(ctx.href(PageKind::Home))
-                    .attr("aria-label", "ZOOMI")
+                    .attr("aria-label", "ZOOMORA")
                     .html(logo_svg("logo")),
             )
             .child(
@@ -536,7 +540,7 @@ fn site_footer(ctx: &Ctx<'_>) -> Element {
                                 .child(
                                     a().class("footer__logo")
                                         .href(ctx.href(PageKind::Home))
-                                        .attr("aria-label", "ZOOMI")
+                                        .attr("aria-label", "ZOOMORA")
                                         .html(logo_svg("logo logo--footer")),
                                 )
                                 .child(p().class("footer__tagline").text(c::TAGLINE))
@@ -625,7 +629,7 @@ fn site_footer(ctx: &Ctx<'_>) -> Element {
                 .child(
                     div()
                         .class("footer__bottom")
-                        .child(p().text(format!("© {} ZOOMI. {}", year(), ctx.t(f::RIGHTS))))
+                        .child(p().text(format!("© {} ZOOMORA. {}", year(), ctx.t(f::RIGHTS))))
                         .child(p().class("footer__built").text(ctx.t(f::BUILT)))
                         .child(
                             a().class("footer__up")
@@ -673,7 +677,7 @@ fn home(ctx: &Ctx<'_>) -> Page {
                         .child(eyebrow(ctx.t(ui::HERO_EYEBROW)))
                         .child(
                             h1().class("hero__title")
-                                .child(bouncy("ZOOMI", "hero__word")),
+                                .child(bouncy("ZOOMORA", "hero__word")),
                         )
                         .child(
                             p().class("rotator")
@@ -791,7 +795,7 @@ fn home(ctx: &Ctx<'_>) -> Page {
     let pillars = section("pillars", "pillars").child(
         wrap()
             .child(head(
-                "ZOOMI",
+                "ZOOMORA",
                 ctx.t(ui::PILLARS_TITLE),
                 Some(ctx.t(ui::PILLARS_LEAD)),
             ))
@@ -1368,7 +1372,7 @@ fn heroes_page(ctx: &Ctx<'_>) -> Page {
 }
 
 fn title(ctx: &Ctx<'_>, page: PageKind) -> String {
-    format!("{} — ZOOMI", ctx.t(page.name()))
+    format!("{} — ZOOMORA", ctx.t(page.name()))
 }
 
 // ----- Worlds ---------------------------------------------------------------------------------
@@ -1784,7 +1788,7 @@ fn features_page(ctx: &Ctx<'_>) -> Page {
     let ideas = section("ideas", "ideas").child(wrap().child(numbered(ctx, &c::FEATURES)));
     let art = section("art", "art").child(blobs(4)).child(
         wrap()
-            .child(head(ctx.t(Tx("Direction artistique", "Art direction", "Dirección artística")), ctx.t(Tx("Une identité qui donne envie de regarder.", "An identity you want to look at.", "Una identidad que da ganas de mirar.")), Some(ctx.t(Tx("Des héros reconnaissables en silhouette, avec des proportions propres à ZOOMI.", "Heroes you recognize from their silhouette, with ZOOMI’s own proportions.", "Héroes reconocibles por su silueta, con proporciones propias de ZOOMI.")))))
+            .child(head(ctx.t(Tx("Direction artistique", "Art direction", "Dirección artística")), ctx.t(Tx("Une identité qui donne envie de regarder.", "An identity you want to look at.", "Una identidad que da ganas de mirar.")), Some(ctx.t(Tx("Des héros reconnaissables en silhouette, avec des proportions propres à ZOOMORA.", "Heroes you recognize from their silhouette, with ZOOMORA’s own proportions.", "Héroes reconocibles por su silueta, con proporciones propias de ZOOMORA.")))))
             .child(div().class("silhouettes").attr("aria-hidden", "true").children(HEROES.iter().enumerate().map(|(i, h)| {
                 div().class("silhouette").style(format!("--i:{i}")).child(hero_figure(h, "idle", "figure--silhouette"))
             })))
@@ -1875,7 +1879,7 @@ fn roadmap_page(ctx: &Ctx<'_>) -> Page {
     let v1 = section("v1", "v1").child(
         wrap()
             .child(head(
-                "ZOOMI V1",
+                "ZOOMORA V1",
                 ctx.t(Tx(
                     "Un vrai jeu dès le premier jour.",
                     "A real game from day one.",
@@ -1974,9 +1978,9 @@ fn roadmap_page(ctx: &Ctx<'_>) -> Page {
 
 fn faq_page(ctx: &Ctx<'_>) -> Page {
     let lead = ctx.t(Tx(
-        "Tout ce que tu veux savoir sur ZOOMI.",
-        "Everything you want to know about ZOOMI.",
-        "Todo lo que quieres saber sobre ZOOMI.",
+        "Tout ce que tu veux savoir sur ZOOMORA.",
+        "Everything you want to know about ZOOMORA.",
+        "Todo lo que quieres saber sobre ZOOMORA.",
     ));
     let list = section("", "faq").child(wrap().class("wrap--narrow").children(
         c::FAQ.iter().enumerate().map(|(i, (q, a))| {
@@ -2008,9 +2012,9 @@ fn faq_page(ctx: &Ctx<'_>) -> Page {
 
 fn press_page(ctx: &Ctx<'_>) -> Page {
     let lead = ctx.t(Tx(
-        "La présentation officielle de ZOOMI.",
-        "ZOOMI’s official presentation.",
-        "La presentación oficial de ZOOMI.",
+        "La présentation officielle de ZOOMORA.",
+        "ZOOMORA’s official presentation.",
+        "La presentación oficial de ZOOMORA.",
     ));
     let about = section("about", "press").child(
         wrap()
@@ -2095,7 +2099,7 @@ fn press_page(ctx: &Ctx<'_>) -> Page {
     );
     let content = main()
         .class("press-page")
-        .child(page_head(ctx, PageKind::Press, "ZOOMI", lead))
+        .child(page_head(ctx, PageKind::Press, "ZOOMORA", lead))
         .child(about)
         .child(kit);
     layout(ctx, &title(ctx, PageKind::Press), lead, content)
@@ -2105,9 +2109,9 @@ fn text_page(ctx: &Ctx<'_>, page: PageKind, blocks: &[(Tx, Tx)]) -> Page {
     let lead = ctx.t(match page {
         PageKind::Privacy => c::PRIVACY[0].1,
         _ => Tx(
-            "Les informations légales du site ZOOMI.",
-            "The legal information of the ZOOMI website.",
-            "La información legal del sitio ZOOMI.",
+            "Les informations légales du site ZOOMORA.",
+            "The legal information of the ZOOMORA website.",
+            "La información legal del sitio ZOOMORA.",
         ),
     });
     let body = section("", "prose").child(wrap().class("wrap--narrow").children(
@@ -2179,7 +2183,10 @@ pub fn language_picker(site: &Site, origin: &str, target: &str) -> Page {
                         "run",
                         "figure--lost",
                     )))
-                    .child(h1().class("title").child(bouncy("ZOOMI", "lost__num")))
+                    .child(
+                        h1().class("title")
+                            .child(bouncy("ZOOMORA", "lost__num lost__brand")),
+                    )
                     .child(
                         p().class("lead")
                             .text(Lang::ALL.map(|l| ui::CHOOSE_LANG.get(l)).join(" · ")),
@@ -2203,7 +2210,7 @@ pub fn language_picker(site: &Site, origin: &str, target: &str) -> Page {
             ),
         );
     let fallback = link(&format!("/fr/{target}"));
-    layout(&ctx, "ZOOMI", ctx.t(ui::META_DESC), content).head(format!(
+    layout(&ctx, "ZOOMORA", ctx.t(ui::META_DESC), content).head(format!(
         r#"<noscript><meta http-equiv="refresh" content="0; url={fallback}"/></noscript>"#
     ))
 }

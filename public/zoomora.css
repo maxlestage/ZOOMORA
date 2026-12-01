@@ -1,4 +1,4 @@
-/* ZOOMI — the presentation website.
+/* ZOOMORA — the presentation website.
    Mobile first: everything is designed for a phone, then widened. Nothing may ever
    scroll sideways: every decoration is clipped by its section. */
 
@@ -331,7 +331,7 @@ ol {
 }
 
 .logo {
-  width: 118px;
+  width: 150px;
   height: auto;
   overflow: visible;
 }
@@ -1552,7 +1552,7 @@ ol {
 }
 
 .hero__title {
-  font-size: clamp(64px, 22vw, 150px);
+  font-size: clamp(42px, 13.4vw, 112px);
   line-height: 0.95;
   letter-spacing: 0.01em;
 }
@@ -3133,7 +3133,7 @@ html:not(.has-js) .checks__box::after {
   }
 }
 
-/* ZOOMI CITY: neon windows blinking. */
+/* ZOOMORA CITY: neon windows blinking. */
 .scene--city {
   --sky1: #3b2a8c;
   --sky2: #ff8fc0;
@@ -5263,6 +5263,10 @@ html:not(.has-js) .v1__bar {
   line-height: 1;
 }
 
+.lost__brand {
+  font-size: clamp(40px, 13vw, 110px);
+}
+
 .lost .hero__actions {
   justify-content: center;
 }
@@ -5367,7 +5371,7 @@ html:not(.has-js) .v1__bar {
 }
 
 .logo--footer {
-  width: 170px;
+  width: 220px;
 }
 
 .footer__tagline {
