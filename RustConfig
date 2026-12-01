@@ -1,0 +1,9 @@
+# Heroku with the emk/rust buildpack
+# (https://elements.heroku.com/buildpacks/emk/heroku-buildpack-rust), heroku-26 stack.
+#
+# The buildpack sources this file and installs Rust. Its own build (a plain
+# `cargo build --release`) is skipped: heroku-build.sh builds the server AND the
+# WebAssembly islands, once Rust is installed.
+VERSION=stable
+RUST_SKIP_BUILD=1
+trap 'status=$?; if [ "$status" -eq 0 ]; then ENV_DIR="$ENV_DIR" bash "$BUILD_DIR/heroku-build.sh" || exit 1; fi' EXIT
