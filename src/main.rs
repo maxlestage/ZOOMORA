@@ -16,7 +16,7 @@ fn main() -> std::io::Result<()> {
             let runtime = tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
                 .build()?;
-            let files = runtime.block_on(zoomi::server::export::export(
+            let files = runtime.block_on(zoomora::server::export::export(
                 std::path::Path::new(&dir),
                 &base,
                 site_url,
@@ -28,7 +28,7 @@ fn main() -> std::io::Result<()> {
             eprintln!("unknown command {other:?}: run without arguments, or `export <dir>`");
             std::process::exit(2);
         }
-        None => zoomi::server::run(),
+        None => zoomora::server::run(),
     }
 }
 

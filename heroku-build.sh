@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # Builds the server and the browser bundle (WebAssembly): run on Heroku by RustConfig
 # once the emk/rust buildpack has installed Rust. Works by hand too: ./heroku-build.sh
-# The Procfile starts target/release/zoomi, which serves public/ and pkg/.
+# The Procfile starts target/release/zoomora, which serves public/ and pkg/.
 set -euo pipefail
 cd "$(dirname "$0")"
 # On Heroku, Cargo builds into the buildpack's cache (CARGO_TARGET_DIR).
 target="${CARGO_TARGET_DIR:-target}"
 
 echo "-----> Building the server"
-cargo build --release --bin zoomi
+cargo build --release --bin zoomora
 mkdir -p target/release
 if [ "$target" != target ]; then
-  cp "$target/release/zoomi" target/release/
+  cp "$target/release/zoomora" target/release/
 fi
-echo "       target/release/zoomi ready"
+echo "       target/release/zoomora ready"
 
 echo "-----> Building the islands (WebAssembly)"
 rustup target add wasm32-unknown-unknown
@@ -31,5 +31,5 @@ if [ ! -x "$bin/wasm-bindgen" ]; then
   [ -x "$bin/wasm-bindgen" ] || mv "$bin/bin/wasm-bindgen" "$bin/"
 fi
 "$bin/wasm-bindgen" --target web --no-typescript --remove-name-section --remove-producers-section \
-  --out-dir pkg "$target/wasm32-unknown-unknown/wasm-release/zoomi.wasm"
+  --out-dir pkg "$target/wasm32-unknown-unknown/wasm-release/zoomora.wasm"
 echo "       islands ready in pkg/"

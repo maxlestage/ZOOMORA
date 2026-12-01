@@ -171,10 +171,10 @@ pub fn mystery_svg() -> String {
     r##"<svg class="hero-svg hero-svg--mystery" viewBox="0 0 200 220" role="img" aria-label="?" xmlns="http://www.w3.org/2000/svg"><ellipse class="h-shadow" cx="100" cy="208" rx="50" ry="8" fill="#000" opacity=".15"/><g class="h-rig"><ellipse cx="76" cy="190" rx="17" ry="11" fill="#3d2e6b"/><ellipse cx="124" cy="190" rx="17" ry="11" fill="#3d2e6b"/><path d="M58 92 L64 40 L96 74 Z M142 92 L136 40 L104 74 Z" fill="#3d2e6b"/><ellipse cx="100" cy="128" rx="66" ry="62" fill="#3d2e6b"/><text x="100" y="150" text-anchor="middle" font-size="72" font-weight="700" fill="#ffd23f" font-family="Fredoka, sans-serif">?</text></g></svg>"##.to_owned()
 }
 
-/// The ZOOMI logo: the word with a speed trail, as an inline SVG.
+/// The ZOOMORA logo: the word with a speed trail, as an inline SVG.
 pub fn logo_svg(class: &str) -> String {
     format!(
-        r##"<svg class="{class}" viewBox="0 0 240 64" role="img" aria-label="ZOOMI" xmlns="http://www.w3.org/2000/svg"><g class="logo-trail" fill="#ffd23f"><rect x="0" y="20" width="26" height="6" rx="3"/><rect x="6" y="32" width="20" height="6" rx="3" fill="#ff5fa2"/><rect x="12" y="44" width="14" height="6" rx="3" fill="#6ec3ff"/></g><text x="34" y="52" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="52" letter-spacing="1" fill="currentColor">ZOOMI</text><circle class="logo-dot" cx="226" cy="14" r="7" fill="#ff5fa2"/></svg>"##
+        r##"<svg class="{class}" viewBox="0 0 320 64" role="img" aria-label="ZOOMORA" xmlns="http://www.w3.org/2000/svg"><g class="logo-trail" fill="#ffd23f"><rect x="0" y="20" width="26" height="6" rx="3"/><rect x="6" y="32" width="20" height="6" rx="3" fill="#ff5fa2"/><rect x="12" y="44" width="14" height="6" rx="3" fill="#6ec3ff"/></g><text x="34" y="52" font-family="Fredoka, Nunito, sans-serif" font-weight="700" font-size="52" textLength="268" lengthAdjust="spacingAndGlyphs" fill="currentColor">ZOOMORA</text><circle class="logo-dot" cx="310" cy="14" r="7" fill="#ff5fa2"/></svg>"##
     )
 }
 

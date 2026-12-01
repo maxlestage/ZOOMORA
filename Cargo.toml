@@ -1,22 +1,22 @@
 [package]
-name = "zoomi"
+name = "zoomora"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
 publish = false
-description = "ZOOMI, the infinite runner: the presentation website, written in Rust with Paquets."
+description = "ZOOMORA, the infinite runner: the presentation website, written in Rust with Paquets."
 license = "LicenseRef-Proprietary"
-default-run = "zoomi"
+default-run = "zoomora"
 
 # The library holds what the server and the browser share (texts, routes, art, islands,
 # the mini game) and, compiled to WebAssembly, the browser bundle. The binary is the
 # server (Heroku) and the static export (GitHub Pages).
 [lib]
-name = "zoomi"
+name = "zoomora"
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "zoomi"
+name = "zoomora"
 path = "src/main.rs"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]

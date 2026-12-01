@@ -3,12 +3,12 @@
 
 use std::sync::Arc;
 
-use zoomi::i18n::Lang;
-use zoomi::routes::{Page, Route};
-use zoomi::server::{Site, app};
+use zoomora::i18n::Lang;
+use zoomora::routes::{Page, Route};
+use zoomora::server::{Site, app};
 
 async fn client() -> paquets::test::TestClient {
-    let mut app = app(Arc::new(Site::load(Some("https://zoomi.test".into()))));
+    let mut app = app(Arc::new(Site::load(Some("https://zoomora.test".into()))));
     app.security(None);
     app.test().await
 }
@@ -43,7 +43,7 @@ async fn the_home_page_has_the_demo_and_the_heroes() {
     let html = client.get("/fr/").await.text();
     assert!(html.contains("data-island=\"runner\""));
     assert!(html.contains("<canvas"));
-    for hero in zoomi::content::HEROES {
+    for hero in zoomora::content::HEROES {
         assert!(html.contains(hero.name), "{}", hero.name);
     }
     let html = client.get("/en/heroes/").await.text();
@@ -78,9 +78,9 @@ async fn pwa_sitemap_and_robots() {
     assert_eq!(client.get("/sw.js").await.status(), 200);
     let sitemap = client.get("/sitemap.xml").await.text();
     assert_eq!(sitemap.matches("<url>").count(), Route::all().count());
-    assert!(sitemap.contains("https://zoomi.test/en/worlds/"));
+    assert!(sitemap.contains("https://zoomora.test/en/worlds/"));
     assert!(client.get("/robots.txt").await.text().contains("Sitemap:"));
-    assert_eq!(client.get("/zoomi.css").await.status(), 200);
+    assert_eq!(client.get("/zoomora.css").await.status(), 200);
     assert_eq!(client.get("/assets/icon-192.png").await.status(), 200);
     let _ = Page::ALL;
 }

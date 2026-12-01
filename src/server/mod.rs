@@ -17,7 +17,7 @@ pub struct Site {
     /// The public address, with the base path (`SITE_URL`); `None`: taken from each
     /// request.
     pub site_url: Option<String>,
-    /// Short hash of `public/zoomi.css`, for `?v=` in its link.
+    /// Short hash of `public/zoomora.css`, for `?v=` in its link.
     pub css_version: String,
 }
 
@@ -46,7 +46,7 @@ pub fn version(bytes: &[u8]) -> String {
 impl Site {
     /// Reads the stylesheet. Call [`routes::set_base`] before.
     pub fn load(site_url: Option<String>) -> Site {
-        let css = std::fs::read(site_dir().join("public/zoomi.css")).unwrap_or_default();
+        let css = std::fs::read(site_dir().join("public/zoomora.css")).unwrap_or_default();
         Site {
             site_url: site_url
                 .map(|u| u.trim().trim_end_matches('/').to_owned())
@@ -186,9 +186,9 @@ fn route(app: &mut App, path: &str, site: &Arc<Site>, handler: fn(&Site, &Reques
 
 /// The PWA manifest: installable on phones, readable offline.
 pub fn pwa() -> Pwa {
-    Pwa::new("ZOOMI — Run fast. Explore more.")
-        .short_name("ZOOMI")
-        .description("ZOOMI, the endless runner with adorable heroes.")
+    Pwa::new("ZOOMORA — Run fast. Explore more.")
+        .short_name("ZOOMORA")
+        .description("ZOOMORA, the endless runner with adorable heroes.")
         .start_url("/{lang}/")
         .display("standalone")
         .orientation("portrait")

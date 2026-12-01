@@ -1,12 +1,12 @@
 <div align="center">
 
-![ZOOMI](public/assets/og-image.png)
+![ZOOMORA](public/assets/og-image.png)
 
-# 🏃 ZOOMI
+# 🏃 ZOOMORA
 
-**Run fast. Explore more. Be ZOOMI.**
+**Run fast. Explore more. Be ZOOMORA.**
 
-Le site de présentation de ZOOMI, le jeu de course infini aux héros adorables.
+Le site de présentation de ZOOMORA, le jeu de course infini aux héros adorables.
 Écrit **uniquement en Rust** avec [Paquets](https://github.com/maxlestage/Paquets).
 
 **Français** · [English](#english) · [Español](#español)
@@ -28,7 +28,7 @@ Le site de présentation de ZOOMI, le jeu de course infini aux héros adorables.
   (neige, bulles, lucioles, néons, météores, chauves-souris…), un titre qui rebondit, des
   apparitions au défilement, des compteurs, de la parallaxe, des cartes qui s'inclinent,
   des étincelles à chaque toucher, une poursuite de boss, un footer qui court…
-- **Une démo jouable** : un mini ZOOMI en 2D sur un canvas, logique et rendu en Rust
+- **Une démo jouable** : un mini ZOOMORA en 2D sur un canvas, logique et rendu en Rust
   compilés en WebAssembly. Glisser sur l'écran, flèches du clavier ou boutons tactiles.
 - **PWA** : installable sur l'écran d'accueil, fonctionne hors ligne (manifeste par langue,
   service worker, icônes).
@@ -46,7 +46,7 @@ Le site de présentation de ZOOMI, le jeu de course infini aux héros adorables.
 | `src/islands.rs` | Les îlots interactifs : la démo, le vestiaire des héros, l'installation |
 | `src/client/` | Le code du navigateur (WebAssembly) : animations, démo sur canvas, PWA |
 | `src/server/` | Le serveur Paquets, les pages et l'export statique |
-| `public/zoomi.css` | Le style et les animations |
+| `public/zoomora.css` | Le style et les animations |
 
 Les pages sont rendues par le serveur (SEO, Open Graph, `hreflang`, sitemap) ; seules les
 parties interactives sont envoyées en WebAssembly.
@@ -70,7 +70,7 @@ Tout se fait depuis le navigateur du téléphone, sans ordinateur.
   compile le serveur et le WebAssembly, et le [`Procfile`](Procfile) démarre le site.
 - **À chaque fusion sur `master`** : dans GitHub, *Settings → Secrets and variables →
   Actions*, ajoutez le secret `HEROKU_API_KEY` (Heroku → *Account settings* → *API Key*) et la
-  variable `HEROKU_APP_NAME` (ex. `zoomi`). [`heroku.yml`](.github/workflows/heroku.yml)
+  variable `HEROKU_APP_NAME` (ex. `zoomora`). [`heroku.yml`](.github/workflows/heroku.yml)
   déploie alors automatiquement, par l'API Heroku.
 
 ### Fusion automatique sur `master`
@@ -85,7 +85,7 @@ Les branches `wip/...` ne sont pas fusionnées.
 ```sh
 rustup target add wasm32-unknown-unknown
 ./heroku-build.sh          # le serveur et le bundle WebAssembly (pkg/)
-./target/release/zoomi     # http://localhost:3000
+./target/release/zoomora     # http://localhost:3000
 cargo test                 # les tests
 cargo run -- export dist   # le site statique dans dist/
 ```
@@ -94,7 +94,7 @@ cargo run -- export dist   # le site statique dans dist/
 
 ## English
 
-The presentation website of ZOOMI, the endless runner with adorable heroes, written
+The presentation website of ZOOMORA, the endless runner with adorable heroes, written
 **only in Rust** with Paquets: server-rendered pages in French, English and Spanish, a
 playable 2D demo compiled to WebAssembly, eight hand-drawn animated heroes, animated
 worlds, a PWA that works offline, and a complete footer. Mobile first, with no horizontal
@@ -107,7 +107,7 @@ scrolling. The iOS game itself is written in Swift.
 
 ## Español
 
-El sitio de presentación de ZOOMI, el juego de carreras infinitas con héroes adorables,
+El sitio de presentación de ZOOMORA, el juego de carreras infinitas con héroes adorables,
 escrito **solo en Rust** con Paquets: páginas renderizadas en el servidor en francés,
 inglés y español, una demo jugable en 2D compilada a WebAssembly, ocho héroes animados
 dibujados en código, mundos animados, una PWA que funciona sin conexión y un pie de página
@@ -121,4 +121,4 @@ Swift.
 
 ---
 
-© ZOOMI. Tous droits réservés. ZOOMI est un nom de travail.
+© ZOOMORA. Tous droits réservés.

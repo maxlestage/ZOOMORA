@@ -1,4 +1,4 @@
-//! ZOOMI, the presentation website: the texts, routes, art and islands shared by the
+//! ZOOMORA, the presentation website: the texts, routes, art and islands shared by the
 //! server and the browser, the server (native) and the browser bundle (wasm32).
 
 pub mod art;
