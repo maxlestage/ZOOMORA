@@ -6420,3 +6420,71 @@ html:not(.has-js) .v1__bar {
     transform: rotate(-10deg);
   }
 }
+
+/* ----- Depth for the 3D: haze on the horizon, a soft vignette ------------------------------ */
+
+[data-world] {
+  --haze: #ffe3f3;
+}
+
+[data-world="sugar"] {
+  --haze: #fff0d6;
+}
+
+[data-world="forest"] {
+  --haze: #8f7bff;
+}
+
+[data-world="snow"] {
+  --haze: #ffffff;
+}
+
+[data-world="tropical"] {
+  --haze: #fff6d6;
+}
+
+[data-world="galaxy"] {
+  --haze: #6a3fc2;
+}
+
+[data-world="spooky"] {
+  --haze: #ff9a55;
+}
+
+[data-world="aqua"] {
+  --haze: #5fd6f0;
+}
+
+.stage3d__view {
+  position: relative;
+  height: 100%;
+}
+
+.stage3d--explorer .stage3d__view {
+  height: auto;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.stage3d--explorer .stage3d__canvas {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.stage3d.is-3d .stage3d__view::after,
+.runner.is-3d .runner__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 8%, color-mix(in srgb, var(--haze) 70%, transparent) 26%, transparent 46%),
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(27, 16, 54, 0.38) 100%);
+  mix-blend-mode: normal;
+  transition: background 0.6s;
+}
+
+.runner.is-3d .runner__stage > :not(canvas) {
+  z-index: 2;
+}

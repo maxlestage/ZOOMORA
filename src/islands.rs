@@ -41,10 +41,12 @@ pub fn stage(props: &str) -> Node {
             crate::client::stage::start(_el);
         })
         .child(
-            canvas()
-                .class("stage3d__canvas")
-                .attr("role", "img")
-                .attr("aria-label", ui::DEMO_TITLE.get(lang)),
+            div().class("stage3d__view").child(
+                canvas()
+                    .class("stage3d__canvas")
+                    .attr("role", "img")
+                    .attr("aria-label", ui::DEMO_TITLE.get(lang)),
+            ),
         );
     if tabs {
         root = root.child(

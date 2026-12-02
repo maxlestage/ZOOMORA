@@ -25,6 +25,7 @@ pub fn rnd(seed: u32) -> f32 {
 struct Merge {
     pos: Vec<f32>,
     nor: Vec<f32>,
+    uv: Vec<f32>,
     idx: Vec<u32>,
 }
 
@@ -37,12 +38,26 @@ impl Merge {
             self.pos
                 .extend([local.x + p[0], local.y + p[1], local.z + p[2]]);
         }
-        for n in g.normals.as_chunks::<3>().0 {
+        let first = base as usize * 3;
+        for (i, n) in g.normals.as_chunks::<3>().0.iter().enumerate() {
             let inv = |a: f32, k: f32| if k.abs() < 1e-6 { a } else { a / k };
             let n = Vector3::new(inv(n[0], s[0]), inv(n[1], s[1]), inv(n[2], s[2]))
                 .normalize()
                 .apply_quaternion(q);
             self.nor.extend([n.x, n.y, n.z]);
+            // World-space texture coordinates, from the face's main direction: one tile
+            // every two metres on every surface.
+            let at = first + i * 3;
+            let (x, y, z) = (self.pos[at], self.pos[at + 1], self.pos[at + 2]);
+            let (ax, ay, az) = (n.x.abs(), n.y.abs(), n.z.abs());
+            let (u, v) = if ay >= ax && ay >= az {
+                (x, z)
+            } else if ax >= az {
+                (z, y)
+            } else {
+                (x, y)
+            };
+            self.uv.extend([u * 0.5, v * 0.5]);
         }
         self.idx.extend(g.indices.iter().map(|i| i + base));
     }
@@ -59,6 +74,14 @@ pub fn mat(color: u32, roughness: f32) -> MeshStandardMaterial {
     MeshStandardMaterial::new()
         .color(color)
         .roughness(roughness)
+}
+
+/// A material with one of the shared textures, tinted by `color`.
+pub fn textured(color: u32, roughness: f32, texture: &Texture) -> MeshStandardMaterial {
+    MeshStandardMaterial::new()
+        .color(color)
+        .roughness(roughness)
+        .map(texture.clone())
 }
 
 pub fn metal(color: u32, roughness: f32) -> MeshStandardMaterial {
@@ -146,7 +169,7 @@ impl<'a> Kit<'a> {
             None => scene.add(Group::new()),
         };
         for (m, merge, shadow) in self.parts {
-            let geometry = BufferGeometry::new(merge.pos, merge.nor, Vec::new(), merge.idx);
+            let geometry = BufferGeometry::new(merge.pos, merge.nor, merge.uv, merge.idx);
             let id = scene.add_to(g, Mesh::new(geometry, m));
             scene[id].cast_shadow = shadow;
             scene[id].receive_shadow = true;
@@ -342,14 +365,15 @@ pub fn track_chunk(
     seed: u32,
 ) -> ObjectId {
     let mut k = Kit::new(shapes);
-    let ballast = mat(theme.ballast, 0.95);
-    let ballast2 = mat(dim(theme.ballast, 0.82), 0.95);
-    let sleeper = mat(theme.sleeper, 0.8);
+    let tex = &shapes.tex;
+    let ballast = textured(theme.ballast, 0.95, &tex.gravel);
+    let ballast2 = textured(dim(theme.ballast, 0.82), 0.95, &tex.gravel);
+    let sleeper = textured(theme.sleeper, 0.8, &tex.wood);
     let rail = metal(0xd9dde6, 0.3);
     let rail_base = metal(0x6c6f78, 0.5);
-    let curb = mat(theme.curb, 0.7);
-    let curb2 = mat(dim(theme.curb, 0.85), 0.7);
-    let side = mat(theme.ground2, 0.9);
+    let curb = textured(theme.curb, 0.7, &tex.concrete);
+    let curb2 = textured(dim(theme.curb, 0.85), 0.7, &tex.concrete);
+    let side = textured(theme.ground2, 0.9, &tex.paving);
     let dark = mat(0x2b2440, 0.6);
     let glow = lamp(theme.lamp);
     let half = -CHUNK / 2.0;
@@ -792,7 +816,7 @@ fn building(k: &mut Kit, theme: &Theme, seed: u32, f: f32) {
     let fh = 1.25;
     let h = 1.6 + floors as f32 * fh;
     let wall_c = theme.palette[(r(5) * 4.0) as usize % 4];
-    let wall = mat(wall_c, 0.75);
+    let wall = textured(wall_c, 0.75, &k.shapes.tex.bricks);
     let trim = mat(0xfff8f0, 0.6);
     let frame = mat(dim(wall_c, 0.62), 0.6);
     let lit = lamp(0xffe7a3);
@@ -801,11 +825,11 @@ fn building(k: &mut Kit, theme: &Theme, seed: u32, f: f32) {
         .color(0x2c3e6b)
         .roughness(0.15)
         .metalness(0.6);
-    let roof = mat(0x6b6680, 0.8);
+    let roof = textured(0x8a8699, 0.85, &k.shapes.tex.concrete);
     // Body, plinth, cornice.
     k.bx(&wall, [0.0, h / 2.0, 0.0], [w, h, d]);
     k.bx(
-        &mat(dim(wall_c, 0.7), 0.8),
+        &textured(dim(wall_c, 0.7), 0.8, &k.shapes.tex.concrete),
         [0.0, 0.8, 0.0],
         [w + 0.08, 1.6, d + 0.08],
     );
@@ -1444,7 +1468,7 @@ fn gingerbread(k: &mut Kit, seed: u32, f: f32) {
     // A pointed roof made of two slabs, white icing on top.
     for s in [-1.0_f32, 1.0] {
         k.add(
-            &mat(0x8a4f2a, 0.8),
+            &textured(0x8a4f2a, 0.8, &k.shapes.tex.tiles),
             Sh::Cube,
             [0.0, h + 0.55, s * d * 0.27],
             [w + 0.3, 0.18, d * 0.62],
@@ -1845,7 +1869,7 @@ fn pines(k: &mut Kit, theme: &Theme, seed: u32) {
 fn cabin(k: &mut Kit, seed: u32, f: f32) {
     let r = |n: u32| rnd(seed * 31 + n);
     let (w, h, d) = (2.8 + r(2), 2.0, 3.0 + r(3));
-    let wood = mat(0x8b5a2b, 0.85);
+    let wood = textured(0x9b6a3b, 0.85, &k.shapes.tex.wood);
     let dark = mat(0x5a3a1e, 0.85);
     k.bx(&wood, [0.0, h / 2.0, 0.0], [w, h, d]);
     for i in 0..6 {
@@ -2111,8 +2135,8 @@ fn station(k: &mut Kit, theme: &Theme, seed: u32) {
 fn haunted(k: &mut Kit, seed: u32, f: f32) {
     let r = |n: u32| rnd(seed * 31 + n);
     let (w, h, d) = (2.8 + r(2), 3.6 + r(3) * 1.5, 3.0);
-    let wall = mat(0x4a3b6b, 0.85);
-    let roof = mat(0x2b1f3f, 0.8);
+    let wall = textured(0x5a4a7e, 0.85, &k.shapes.tex.bricks);
+    let roof = textured(0x3b2a52, 0.8, &k.shapes.tex.tiles);
     let glow = lamp(0xffb04a);
     k.bx(&wall, [0.0, h / 2.0, 0.0], [w, h, d]);
     k.add(
@@ -2342,7 +2366,8 @@ pub fn train(scene: &mut Scene, shapes: &Shapes, theme: &Theme, len: f32) -> Obj
     let body = MeshStandardMaterial::new()
         .color(theme.train.0)
         .roughness(0.35)
-        .metalness(0.25);
+        .metalness(0.25)
+        .map(shapes.tex.panel.clone());
     let band = mat(theme.train.1, 0.4);
     let skirt = mat(0x3a3450, 0.6);
     let glass = MeshStandardMaterial::new()
