@@ -2,8 +2,8 @@
 //! browser bundle first (see `README.md`).
 //!
 //! `cargo run -- export dist`: the whole site as static files in `dist/`, for GitHub
-//! Pages. `BASE_PATH` (e.g. `/ZOOMI`) prefixes every link, `SITE_URL` (e.g.
-//! `https://maxlestage.github.io/ZOOMI`) makes the absolute URLs.
+//! Pages. `BASE_PATH` (e.g. `/ZOOMORA`) prefixes every link, `SITE_URL` (e.g.
+//! `https://maxlestage.github.io/ZOOMORA`) makes the absolute URLs.
 
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> std::io::Result<()> {

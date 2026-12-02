@@ -7,6 +7,7 @@ pub mod game;
 pub mod i18n;
 pub mod islands;
 pub mod routes;
+pub mod scenes;
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod server;

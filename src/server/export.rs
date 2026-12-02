@@ -22,7 +22,7 @@ fn default_site_url(base: &str) -> String {
     }
 }
 
-/// Writes the site into `out`, links behind `base_path` (`""` or `/ZOOMI`), absolute URLs
+/// Writes the site into `out`, links behind `base_path` (`""` or `/ZOOMORA`), absolute URLs
 /// on `site_url`. Returns the number of files written.
 pub async fn export(out: &Path, base_path: &str, site_url: Option<String>) -> io::Result<usize> {
     set_base(base_path);
@@ -173,13 +173,13 @@ mod tests {
     #[test]
     fn prefixes_the_islands_loader() {
         let html = r#"<link rel="modulepreload" href="/pkg/a.js"/><script type="module">import init from "/pkg/a.js";init({module_or_path:"/pkg/a_bg.wasm"});</script><link rel="manifest" href="/fr/manifest.webmanifest"/>"#;
-        let out = with_base(html, "/ZOOMI");
-        assert_eq!(out.matches("\"/ZOOMI/pkg/").count(), 3);
-        assert!(out.contains("\"/ZOOMI/fr/manifest.webmanifest\""));
+        let out = with_base(html, "/ZOOMORA");
+        assert_eq!(out.matches("\"/ZOOMORA/pkg/").count(), 3);
+        assert!(out.contains("\"/ZOOMORA/fr/manifest.webmanifest\""));
         assert_eq!(with_base(html, ""), html);
         assert_eq!(
-            default_site_url("/ZOOMI"),
-            "https://maxlestage.github.io/ZOOMI"
+            default_site_url("/ZOOMORA"),
+            "https://maxlestage.github.io/ZOOMORA"
         );
     }
 }
