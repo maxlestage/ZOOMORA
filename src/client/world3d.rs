@@ -845,6 +845,11 @@ pub struct World3D {
     trains: Pool,
     view: View,
     shake: f32,
+    birds: Vec<(ObjectId, f32, f32)>,
+    balloons: Vec<(ObjectId, f32)>,
+    dust: Vec<(ObjectId, f32)>,
+    dust_timer: f32,
+    dust_next: usize,
 }
 
 impl World3D {
@@ -881,6 +886,11 @@ impl World3D {
             trains: pool(),
             view,
             shake: 0.0,
+            birds: Vec::new(),
+            balloons: Vec::new(),
+            dust: Vec::new(),
+            dust_timer: 0.0,
+            dust_next: 0,
         };
         world.build();
         world
@@ -1051,6 +1061,111 @@ impl World3D {
             pool.hide(&mut scene);
         }
 
+        // Birds and balloons.
+        self.birds.clear();
+        self.balloons.clear();
+        if !matches!(theme.prop, scenery::Prop::Space | scenery::Prop::Coral) {
+            let ink = scenery::mat(
+                if theme.light < 2.0 {
+                    0x1b1036
+                } else {
+                    0x3a3450
+                },
+                0.8,
+            );
+            for f in 0..3u32 {
+                let mut k = scenery::Kit::new(shapes);
+                for b in 0..5u32 {
+                    let (bx, by, bz) = (
+                        b as f32 * 1.1 - (b % 2) as f32 * 0.3,
+                        (b as f32 * 0.7).sin() * 0.6,
+                        b as f32 * 0.9,
+                    );
+                    for side in [-1.0_f32, 1.0] {
+                        k.add(
+                            &ink,
+                            scenery::Sh::Cube,
+                            [bx + side * 0.22, by, bz],
+                            [0.45, 0.03, 0.12],
+                            [0.0, 0.0, side * 0.45],
+                            false,
+                        );
+                    }
+                }
+                let id = k.finish(&mut scene, None);
+                scene[id].position.set(
+                    (scenery::rnd(f + 300) - 0.5) * 80.0,
+                    12.0 + scenery::rnd(f + 310) * 8.0,
+                    -40.0 - scenery::rnd(f + 320) * 40.0,
+                );
+                self.birds
+                    .push((id, 2.0 + scenery::rnd(f + 330) * 2.0, f as f32));
+            }
+            for i in 0..2u32 {
+                let mut k = scenery::Kit::new(shapes);
+                let (c1, c2) = (
+                    theme.palette[i as usize % 4],
+                    theme.palette[(i as usize + 2) % 4],
+                );
+                k.add(
+                    &scenery::mat(c1, 0.5),
+                    scenery::Sh::Sphere,
+                    [0.0, 0.0, 0.0],
+                    [1.6, 1.9, 1.6],
+                    [0.0; 3],
+                    false,
+                );
+                for band in 0..3 {
+                    let y = -0.9 + band as f32 * 0.9;
+                    let rr = (1.0 - (y / 1.9) * (y / 1.9)).sqrt() * 1.62;
+                    k.add(
+                        &scenery::mat(c2, 0.5),
+                        scenery::Sh::Cyl,
+                        [0.0, y, 0.0],
+                        [rr, 0.28, rr],
+                        [0.0; 3],
+                        false,
+                    );
+                }
+                k.add(
+                    &scenery::mat(0x8b5a2b, 0.8),
+                    scenery::Sh::Cube,
+                    [0.0, -2.7, 0.0],
+                    [0.6, 0.45, 0.6],
+                    [0.0; 3],
+                    false,
+                );
+                for (dx, dz) in [(-0.28, -0.28), (0.28, -0.28), (-0.28, 0.28), (0.28, 0.28)] {
+                    k.add(
+                        &scenery::mat(0x3a3450, 0.6),
+                        scenery::Sh::Cube,
+                        [dx, -2.05, dz],
+                        [0.02, 0.9, 0.02],
+                        [0.0; 3],
+                        false,
+                    );
+                }
+                let id = k.finish(&mut scene, None);
+                scene[id].position.set(
+                    if i == 0 { -18.0 } else { 22.0 },
+                    14.0 + i as f32 * 5.0,
+                    -55.0 - i as f32 * 25.0,
+                );
+                self.balloons.push((id, i as f32 * 2.0));
+            }
+        }
+        // Dust under the hero's feet.
+        self.dust = (0..12)
+            .map(|_| {
+                let id = scene.add(Mesh::new(
+                    shapes.sphere_lo.clone(),
+                    standard(0xffffff, 1.0).opacity(0.7).transparent(true),
+                ));
+                scene[id].visible = false;
+                (id, 1.0)
+            })
+            .collect();
+
         // The hero.
         self.hero_holder = group(&mut scene, None);
         self.rig = build_hero(
@@ -1175,6 +1290,46 @@ impl World3D {
                     o.rotation.y = t * 4.0 + z * 0.3;
                 }
             }
+        }
+
+        // Birds, balloons, dust.
+        for (id, speed, phase) in &self.birds {
+            let o = &mut scene[*id];
+            o.position.x += speed * dt;
+            o.position.y += (t * 1.5 + phase).sin() * 0.01;
+            if o.position.x > 60.0 {
+                o.position.x = -60.0;
+            }
+        }
+        for (id, phase) in &self.balloons {
+            let o = &mut scene[*id];
+            o.position.y += (t * 0.4 + phase).sin() * 0.006;
+            o.position.x += 0.15 * dt;
+        }
+        let running = game.state == State::Running && !game.jumping();
+        self.dust_timer -= dt;
+        if running && self.dust_timer <= 0.0 && !self.dust.is_empty() {
+            self.dust_timer = 0.07;
+            let i = self.dust_next % self.dust.len();
+            self.dust_next += 1;
+            let side = if i.is_multiple_of(2) { -0.3 } else { 0.3 };
+            let (id, age) = &mut self.dust[i];
+            *age = 0.0;
+            let o = &mut scene[*id];
+            o.visible = true;
+            o.position.set(game.x * LANE + side, 0.35, 0.3);
+        }
+        for (id, age) in &mut self.dust {
+            *age += dt;
+            let o = &mut scene[*id];
+            if *age > 0.45 {
+                o.visible = false;
+                continue;
+            }
+            o.position.z += game.speed * dt * 0.6;
+            o.position.y += dt * 0.6;
+            let k = (0.07 + *age * 0.45) * (1.0 - *age / 0.45).max(0.0);
+            o.scale.set(k, k, k);
         }
 
         // The hero, running on the rails.

@@ -532,7 +532,7 @@ pub fn world_svg(world: &World) -> String {
         o.push_str(r##"<g class="w-bob" style="--i:2"><circle cx="86" cy="70" r="22" fill="#6ec3ff"/><path d="M60 78 Q86 60 112 66" stroke="#ffd23f" stroke-width="4" fill="none"/><circle cx="80" cy="63" r="6" fill="#fff" opacity=".4"/></g><g class="w-meteor"><path d="M380 20 L340 44" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>"##);
     }
     // Clouds.
-    if !matches!(id, "galaxy" | "aqua") {
+    if !matches!(id, "galaxy" | "aqua" | "forest" | "spooky") {
         cloud(&mut o, 70.0, 48.0, 1.0, 0);
         cloud(&mut o, 200.0, 86.0, 0.7, 1);
         cloud(&mut o, 360.0, 120.0, 0.6, 2);
@@ -736,8 +736,119 @@ pub fn world_svg(world: &World) -> String {
             );
         }
     }
+    details(&mut o, id);
     o.push_str("</svg>");
     o
+}
+
+/// The hero who lives in each world.
+fn resident(id: &str) -> &'static str {
+    match id {
+        "sugar" => "momo",
+        "forest" => "lumi",
+        "snow" => "bibi",
+        "tropical" => "koko",
+        "galaxy" => "tiko",
+        "spooky" => "nox",
+        "aqua" => "puff",
+        _ => "zippy",
+    }
+}
+
+/// Birds, the world's own little things, flowers in the foreground and its hero running
+/// on the middle track.
+fn details(o: &mut String, id: &str) {
+    // Birds (or bats and fish elsewhere).
+    if !matches!(id, "galaxy" | "aqua" | "spooky" | "forest") {
+        for i in 0..4u32 {
+            let (x, y) = (
+                40.0 + i as f32 * 26.0,
+                70.0 + (i % 2) as f32 * 10.0 + rnd(i + 900) * 12.0,
+            );
+            let _ = write!(
+                o,
+                r##"<path class="w-bird" style="--i:{i}" d="M{x:.1} {y:.1} q4 -5 8 0 q4 -5 8 0" stroke="#3a3450" stroke-width="1.8" fill="none" stroke-linecap="round"/>"##
+            );
+        }
+    }
+    match id {
+        "city" => {
+            // Billboard and two cars on the side streets.
+            o.push_str(r##"<g><rect x="300" y="128" width="58" height="30" rx="3" fill="#2b2440"/><rect x="303" y="131" width="52" height="24" rx="2" fill="#ff5fa2" class="w-blink" style="--i:2"/><circle cx="316" cy="143" r="7" fill="#ffd23f"/><rect x="327" y="137" width="22" height="4" rx="2" fill="#fff"/><rect x="327" y="145" width="16" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="310" y="158" width="3" height="18" fill="#2b2440"/><rect x="345" y="158" width="3" height="18" fill="#2b2440"/></g>"##);
+            for (x, c, flip) in [(18.0_f32, "#6ec3ff", 1.0_f32), (352.0, "#ffc94d", -1.0)] {
+                let _ = write!(
+                    o,
+                    r##"<g transform="translate({x} 250) scale({flip} 1)"><rect x="-20" y="-12" width="40" height="12" rx="4" fill="{c}"/><path d="M-12 -12 L-8 -21 L10 -21 L15 -12 Z" fill="{c}"/><path d="M-9 -13 L-6 -19 L1 -19 L1 -13 Z M4 -13 L4 -19 L9 -19 L12 -13 Z" fill="#bfe8ff"/><circle cx="-11" cy="0" r="5" fill="#22202c"/><circle cx="11" cy="0" r="5" fill="#22202c"/><circle cx="-11" cy="0" r="2" fill="#d9dde6"/><circle cx="11" cy="0" r="2" fill="#d9dde6"/><rect x="17" y="-9" width="4" height="3" fill="#fff1b0"/></g>"##
+                );
+            }
+        }
+        "sugar" => {
+            for (i, (x, c)) in [
+                (30.0_f32, "#4fd8b0"),
+                (52.0, "#ffd23f"),
+                (350.0, "#6ec3ff"),
+                (372.0, "#ff5fa2"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let _ = write!(
+                    o,
+                    r##"<g class="w-bob" style="--i:{i}"><path d="M{:.1} 262 Q{x:.1} 238 {:.1} 262 Z" fill="{c}"/><ellipse cx="{:.1}" cy="248" rx="3" ry="5" fill="#fff" opacity=".6"/></g>"##,
+                    x - 11.0,
+                    x + 11.0,
+                    x - 4.0
+                );
+            }
+        }
+        "forest" => {
+            o.push_str(r##"<ellipse cx="36" cy="258" rx="22" ry="14" fill="#7d8a8e"/><ellipse cx="30" cy="252" rx="8" ry="4" fill="#fff" opacity=".25"/><rect x="330" y="246" width="56" height="16" rx="8" fill="#6b4a2b"/><circle cx="386" cy="254" r="8" fill="#c9a26b"/><circle cx="386" cy="254" r="4" fill="none" stroke="#6b4a2b" stroke-width="1.5"/>"##);
+        }
+        "snow" => {
+            o.push_str(r##"<g transform="translate(40 252) rotate(-8)"><rect x="-22" y="-10" width="44" height="8" rx="3" fill="#e63946"/><path d="M-24 2 L26 2 Q32 2 30 -6" stroke="#d9dde6" stroke-width="3" fill="none"/><path d="M-14 -2 L-14 2 M14 -2 L14 2" stroke="#d9dde6" stroke-width="3"/></g>"##);
+        }
+        "tropical" => {
+            o.push_str(r##"<g class="w-crab" transform="translate(356 262)"><ellipse rx="12" ry="8" fill="#ff6b3d"/><circle cx="-5" cy="-9" r="2.5" fill="#fff"/><circle cx="5" cy="-9" r="2.5" fill="#fff"/><circle cx="-5" cy="-9" r="1.2" fill="#1b1036"/><circle cx="5" cy="-9" r="1.2" fill="#1b1036"/><path d="M-12 -2 q-8 -8 -4 -12 M12 -2 q8 -8 4 -12" stroke="#ff6b3d" stroke-width="4" fill="none" stroke-linecap="round"/></g>"##);
+        }
+        "galaxy" => {
+            o.push_str(r##"<g class="w-ufo"><path d="M150 124 L136 176 L176 176 L162 124 Z" fill="#6ef0ff" opacity=".18"/><ellipse cx="156" cy="120" rx="24" ry="7" fill="#cfd6ff"/><ellipse cx="156" cy="114" rx="11" ry="8" fill="#6ef0ff" opacity=".85"/><circle class="w-blink" cx="142" cy="121" r="2" fill="#ff8fc0"/><circle cx="156" cy="123" r="2" fill="#ffd23f"/><circle class="w-blink" style="--i:2" cx="170" cy="121" r="2" fill="#4fd8b0"/></g>"##);
+        }
+        "spooky" => {
+            o.push_str(r##"<g class="w-ghost"><path d="M330 110 q0 -22 18 -22 q18 0 18 22 l0 22 l-6 -6 l-6 6 l-6 -6 l-6 6 l-6 -6 l-6 6 Z" fill="#f4f0ff" opacity=".92"/><circle cx="342" cy="106" r="3" fill="#1b1036"/><circle cx="354" cy="106" r="3" fill="#1b1036"/><ellipse cx="348" cy="116" rx="3" ry="4" fill="#1b1036"/></g>"##);
+        }
+        "aqua" => {
+            o.push_str(r##"<g transform="translate(40 254)"><rect x="-18" y="-10" width="36" height="20" rx="3" fill="#8b5a2b"/><path d="M-18 -10 Q0 -24 18 -10 Z" fill="#a8693a"/><rect x="-3" y="-8" width="6" height="8" fill="#ffc93d"/><circle cx="-8" cy="-14" r="2.5" fill="#ffd23f" class="w-twinkle"/><circle cx="6" cy="-16" r="2" fill="#fff" class="w-twinkle" style="--i:3"/></g><g class="w-jelly"><path d="M330 90 q0 -16 14 -16 q14 0 14 16 Z" fill="#ff9fd0" opacity=".85"/><path d="M334 90 q2 12 -2 20 M342 90 q2 14 -2 22 M350 90 q2 12 -2 20" stroke="#ff9fd0" stroke-width="2" fill="none" opacity=".8"/></g>"##);
+        }
+        _ => {}
+    }
+    // The world's hero running towards us on the middle track, with a shadow.
+    if let Some(hero) = crate::art::hero(resident(id)) {
+        let svg = crate::art::hero_svg(hero).replacen(
+            "<svg class=\"hero-svg",
+            "<svg x=\"172\" y=\"174\" width=\"56\" height=\"62\" class=\"hero-svg",
+            1,
+        );
+        let _ = write!(
+            o,
+            r##"<ellipse cx="200" cy="236" rx="18" ry="4" fill="#000" opacity=".25"/><g data-anim="run">{svg}</g>"##
+        );
+    }
+    // Grass, flowers and stones in the corners.
+    let (grass, flower) = match id {
+        "snow" => ("#cfe6ff", "#ffffff"),
+        "galaxy" => ("#6ef0ff", "#ff8fc0"),
+        "spooky" => ("#4a3b6b", "#ff8a3d"),
+        "aqua" => ("#2fbf71", "#ff7aa2"),
+        "sugar" => ("#ff8fc0", "#ffd23f"),
+        _ => ("#3fae6a", "#ff5fa2"),
+    };
+    for (i, (x, flip)) in [(4.0_f32, 1.0_f32), (396.0, -1.0)].into_iter().enumerate() {
+        let _ = write!(
+            o,
+            r##"<g class="w-sway" style="transform-origin:{x:.0}px 300px" transform="translate({x} 300) scale({flip} 1)"><path d="M0 0 Q4 -26 10 -34 Q8 -20 14 0 Z M10 0 Q16 -30 26 -40 Q20 -18 24 0 Z M20 0 Q30 -22 40 -26 Q30 -12 34 0 Z" fill="{grass}"/><circle cx="18" cy="-36" r="5" fill="{flower}"/><circle cx="18" cy="-36" r="2" fill="#ffd23f"/><circle cx="36" cy="-22" r="4" fill="{flower}" opacity=".9"/><circle cx="36" cy="-22" r="1.6" fill="#fff"/></g>"##
+        );
+        let _ = i;
+    }
 }
 
 #[cfg(test)]
