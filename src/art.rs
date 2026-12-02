@@ -15,8 +15,10 @@ pub fn hero_svg(hero: &Hero) -> String {
     let mut eyes = default_eyes();
     let mut limbs = body.to_owned();
     let mut feet = darker(body);
+    let id = hero.id;
+    let outline = darker(&darker(body));
     let mut body_shape = format!(
-        r##"<ellipse class="h-body" cx="100" cy="128" rx="66" ry="62" fill="{body}"/><ellipse cx="100" cy="152" rx="40" ry="31" fill="{belly}"/>"##
+        r##"<ellipse class="h-body" cx="100" cy="128" rx="66" ry="62" fill="url(#zm-b-{id})" stroke="{outline}" stroke-width="3"/><ellipse cx="100" cy="152" rx="40" ry="31" fill="{belly}"/><ellipse cx="94" cy="142" rx="22" ry="10" fill="#fff" opacity=".35"/>"##
     );
     match hero.species {
         Species::Fox => {
@@ -107,29 +109,44 @@ pub fn hero_svg(hero: &Hero) -> String {
     } else {
         r##"<ellipse class="h-cheek" cx="58" cy="136" rx="10" ry="6" fill="#ff7aa2" opacity=".55"/><ellipse class="h-cheek" cx="142" cy="136" rx="10" ry="6" fill="#ff7aa2" opacity=".55"/>"##.to_owned()
     };
+    let tuft = match hero.species {
+        Species::Fox | Species::Cat | Species::Monster | Species::Magic => format!(
+            r##"<path class="h-tuft" d="M88 70 Q92 52 100 62 Q104 48 112 64 Q118 58 116 72 Z" fill="url(#zm-b-{id})" stroke="{outline}" stroke-width="3" stroke-linejoin="round"/>"##
+        ),
+        _ => String::new(),
+    };
+    let brows = match hero.species {
+        Species::Robot | Species::Monster => String::new(),
+        _ => format!(
+            r##"<path d="M66 94 Q76 88 86 93" stroke="{outline}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M114 93 Q124 88 134 94" stroke="{outline}" stroke-width="3.5" fill="none" stroke-linecap="round"/>"##
+        ),
+    };
     let mouth = match hero.species {
         Species::Monster | Species::Night | Species::Robot => String::new(),
         _ => format!(
-            r##"<path class="h-mouth" d="M90 140 Q100 150 110 140" fill="none" stroke="{INK}" stroke-width="3.5" stroke-linecap="round"/>"##
+            r##"<path class="h-mouth" d="M89 139 Q100 156 111 139 Q100 144 89 139 Z" fill="#5a1f3d" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M94 146 Q100 151 106 146 Q100 143 94 146 Z" fill="#ff7aa2"/>"##
         ),
     };
     format!(
         concat!(
             r##"<svg class="hero-svg hero-svg--{id}" viewBox="0 0 200 220" role="img" aria-label="{name}" xmlns="http://www.w3.org/2000/svg">"##,
             r##"<ellipse class="h-shadow" cx="100" cy="208" rx="50" ry="8" fill="{INK}" opacity=".18"/>"##,
-            r##"<g class="h-rig">{back}"##,
-            r##"<g class="h-foot h-foot--l"><ellipse cx="76" cy="190" rx="17" ry="11" fill="{feet}"/></g>"##,
-            r##"<g class="h-foot h-foot--r"><ellipse cx="124" cy="190" rx="17" ry="11" fill="{feet}"/></g>"##,
+            r##"<g class="h-rig"><g stroke="{outline}" stroke-width="3" stroke-linejoin="round">{back}</g>"##,
+            r##"<g class="h-foot h-foot--l"><ellipse cx="76" cy="190" rx="18" ry="12" fill="{feet}" stroke="{outline}" stroke-width="3"/><path d="M60 193 Q76 203 92 193" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="70" cy="185" r="3" fill="#fff" opacity=".5"/></g>"##,
+            r##"<g class="h-foot h-foot--r"><ellipse cx="124" cy="190" rx="18" ry="12" fill="{feet}" stroke="{outline}" stroke-width="3"/><path d="M108 193 Q124 203 140 193" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="118" cy="185" r="3" fill="#fff" opacity=".5"/></g>"##,
             r##"{body_shape}"##,
             r##"<ellipse class="h-shade" cx="100" cy="150" rx="64" ry="44" fill="url(#zm-shade)"/><ellipse class="h-shine" cx="74" cy="92" rx="34" ry="24" fill="url(#zm-shine)"/>"##,
-            r##"<g class="h-arm h-arm--l"><ellipse cx="38" cy="140" rx="12" ry="19" fill="{limbs}"/></g>"##,
-            r##"<g class="h-arm h-arm--r"><ellipse cx="162" cy="140" rx="12" ry="19" fill="{limbs}"/></g>"##,
-            r##"<g class="h-face">{eyes}{cheeks}{mouth}{front}</g>"##,
+            r##"<g class="h-arm h-arm--l"><ellipse cx="38" cy="140" rx="12" ry="19" fill="{limbs}" stroke="{outline}" stroke-width="3"/><ellipse cx="35" cy="133" rx="4" ry="6" fill="#fff" opacity=".35"/></g>"##,
+            r##"<g class="h-arm h-arm--r"><ellipse cx="162" cy="140" rx="12" ry="19" fill="{limbs}" stroke="{outline}" stroke-width="3"/><ellipse cx="159" cy="133" rx="4" ry="6" fill="#fff" opacity=".35"/></g>"##,
+            r##"{tuft}<g class="h-face">{brows}{eyes}{cheeks}{mouth}{front}</g>"##,
             r##"<g class="h-fx"><path d="M100 8 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z" fill="#ffd23f"/><circle cx="40" cy="30" r="5" fill="#ff5fa2"/><circle cx="168" cy="26" r="6" fill="#6ec3ff"/></g>"##,
             r##"</g></svg>"##,
         ),
         id = hero.id,
         name = hero.name,
+        outline = outline,
+        tuft = tuft,
+        brows = brows,
         INK = INK,
         back = back,
         feet = feet,
@@ -143,15 +160,51 @@ pub fn hero_svg(hero: &Hero) -> String {
 }
 
 fn default_eyes() -> String {
-    format!(
-        r##"<g class="h-eye"><ellipse cx="78" cy="114" rx="11" ry="14" fill="{INK}"/><circle cx="82" cy="108" r="4.5" fill="#fff"/><ellipse cx="122" cy="114" rx="11" ry="14" fill="{INK}"/><circle cx="126" cy="108" r="4.5" fill="#fff"/></g>"##
-    )
+    let eye = |x: f32| {
+        format!(
+            r##"<ellipse cx="{x}" cy="114" rx="12" ry="15" fill="url(#zm-eye)"/><path d="M{} 121 Q{x} 127 {} 121" stroke="#9f86ff" stroke-width="2" fill="none" opacity=".8"/><circle cx="{}" cy="107" r="5" fill="#fff"/><circle cx="{}" cy="120" r="2.2" fill="#fff"/>"##,
+            x - 7.0,
+            x + 7.0,
+            x + 4.0,
+            x - 4.0
+        )
+    };
+    format!(r##"<g class="h-eye">{}{}</g>"##, eye(78.0), eye(122.0))
 }
 
 /// The gradients that give every hero its rounded, clay-like volume (a highlight and a
 /// shade), written once per page and shared by all the hero drawings.
-pub fn shading_defs() -> &'static str {
-    r##"<svg class="zm-defs" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="zm-shine" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="zm-shade" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#2b2440" stop-opacity=".28"/><stop offset=".6" stop-color="#2b2440" stop-opacity=".08"/><stop offset="1" stop-color="#2b2440" stop-opacity="0"/></radialGradient></defs></svg>"##
+pub fn shading_defs() -> String {
+    let mut heroes = String::new();
+    for hero in &HEROES {
+        heroes.push_str(&format!(
+            r##"<radialGradient id="zm-b-{}" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="{}"/><stop offset=".55" stop-color="{}"/><stop offset="1" stop-color="{}"/></radialGradient>"##,
+            hero.id,
+            lighter(hero.colors.0),
+            hero.colors.0,
+            darker(hero.colors.0)
+        ));
+    }
+    let base = r##"<svg class="zm-defs" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="zm-shine" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="zm-shade" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#2b2440" stop-opacity=".28"/><stop offset=".6" stop-color="#2b2440" stop-opacity=".08"/><stop offset="1" stop-color="#2b2440" stop-opacity="0"/></radialGradient><radialGradient id="zm-eye" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#5b3fb8"/><stop offset=".6" stop-color="#2b1a5e"/><stop offset="1" stop-color="#140a2e"/></radialGradient><filter id="zm-blur"><feGaussianBlur stdDeviation="6"/></filter>"##;
+    format!(
+        "{}{heroes}{}</defs></svg>",
+        base.trim_end_matches("</defs></svg>"),
+        crate::scenes::sky_defs()
+    )
+}
+
+/// A lighter tint of a `#rrggbb` color.
+pub fn lighter(hex: &str) -> String {
+    let hex = hex.trim_start_matches('#');
+    let channel =
+        |i: usize| u8::from_str_radix(hex.get(i..i + 2).unwrap_or("80"), 16).unwrap_or(128);
+    let up = |c: u8| (f32::from(c) + (255.0 - f32::from(c)) * 0.45) as u8;
+    format!(
+        "#{:02x}{:02x}{:02x}",
+        up(channel(0)),
+        up(channel(2)),
+        up(channel(4))
+    )
 }
 
 /// A darker shade of a `#rrggbb` color.

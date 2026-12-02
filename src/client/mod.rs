@@ -3,6 +3,7 @@
 pub mod motion;
 pub mod pwa;
 pub mod runner;
+pub mod scenery;
 pub mod stage;
 pub mod world3d;
 

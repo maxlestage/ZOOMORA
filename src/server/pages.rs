@@ -179,21 +179,16 @@ fn scene(world: &World, big: bool) -> Element {
     let mut root = div()
         .class(format!("scene scene--{}", world.id))
         .attr("aria-hidden", "true")
-        .child(div().class("scene__sky"))
-        .child(div().class("scene__orb"))
-        .child(div().class("scene__far"))
-        .child(div().class("scene__near"))
         .child(
             div()
-                .class("scene__ground")
-                .child(span().class("scene__lanes")),
+                .class("scene__art")
+                .html(crate::scenes::world_svg(world)),
         )
         .child(
             div()
                 .class("scene__fx")
                 .children((0..14).map(|i| span().style(format!("--i:{i}")))),
-        )
-        .child(span().class("scene__emoji").text(world.emoji));
+        );
     if big {
         root = root.class("scene--big");
     }

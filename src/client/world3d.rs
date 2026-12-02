@@ -20,15 +20,6 @@ fn hex(color: &str) -> u32 {
     u32::from_str_radix(color.trim_start_matches('#'), 16).unwrap_or(0xff00ff)
 }
 
-/// A small deterministic hash, for the scenery.
-fn rnd(seed: u32) -> f32 {
-    let mut x = seed.wrapping_mul(0x9E37_79B9) ^ 0x85EB_CA6B;
-    x ^= x >> 15;
-    x = x.wrapping_mul(0x2C1B_3C6D);
-    x ^= x >> 12;
-    (x % 10_000) as f32 / 10_000.0
-}
-
 fn standard(color: u32, roughness: f32) -> MeshStandardMaterial {
     MeshStandardMaterial::new()
         .color(color)
@@ -44,12 +35,12 @@ fn glow(color: u32) -> MeshStandardMaterial {
 
 /// Shared geometries (the renderer uploads each one once).
 pub struct Shapes {
-    sphere: Geometry,
-    sphere_lo: Geometry,
-    cube: Geometry,
-    cone: Geometry,
-    cylinder: Geometry,
-    torus: Geometry,
+    pub(crate) sphere: Geometry,
+    pub(crate) sphere_lo: Geometry,
+    pub(crate) cube: Geometry,
+    pub(crate) cone: Geometry,
+    pub(crate) cylinder: Geometry,
+    pub(crate) torus: Geometry,
 }
 
 impl Shapes {
@@ -812,502 +803,14 @@ pub fn animate(scene: &mut Scene, rig: &Rig, anim: Anim, t: f32) {
 
 // ----- Worlds ---------------------------------------------------------------------------
 
-#[derive(Clone, Copy, PartialEq)]
-enum Prop {
-    Buildings,
-    Candy,
-    Mushrooms,
-    Pines,
-    Palms,
-    Planets,
-    Pumpkins,
-    Coral,
-}
-
-#[derive(Clone, Copy, PartialEq)]
-enum Fx {
-    Confetti,
-    Fall,
-    Float,
-    Rise,
-    Twinkle,
-}
-
-pub struct Theme {
-    ground: u32,
-    road: (u32, u32),
-    line: u32,
-    palette: [u32; 4],
-    train: u32,
-    sun: u32,
-    prop: Prop,
-    fx: (Fx, u32),
-    light: f32,
-}
-
-/// One theme per world, in the order of `content::WORLDS`.
-pub const THEMES: [Theme; 8] = [
-    Theme {
-        ground: 0x9be7c4,
-        road: (0x5b4f8f, 0x51467f),
-        line: 0xffffff,
-        palette: [0xff8fc0, 0x8f82ff, 0x6ec3ff, 0xffd23f],
-        train: 0xff5fa2,
-        sun: 0xffd23f,
-        prop: Prop::Buildings,
-        fx: (Fx::Confetti, 0xffd23f),
-        light: 2.6,
-    },
-    Theme {
-        ground: 0xffc9e4,
-        road: (0x9c5f3c, 0x8a5232),
-        line: 0xfff7d6,
-        palette: [0xff5fa2, 0x6ec3ff, 0x4fd8b0, 0xffd23f],
-        train: 0x6ec3ff,
-        sun: 0xffffff,
-        prop: Prop::Candy,
-        fx: (Fx::Fall, 0xff8fc0),
-        light: 2.6,
-    },
-    Theme {
-        ground: 0x2e7d5b,
-        road: (0x4a3b2a, 0x3f3224),
-        line: 0xb8ffda,
-        palette: [0xe63946, 0xff8a3d, 0xc9a7ff, 0x4fd8b0],
-        train: 0xffd23f,
-        sun: 0xc9f7ff,
-        prop: Prop::Mushrooms,
-        fx: (Fx::Float, 0xd4ff7a),
-        light: 1.4,
-    },
-    Theme {
-        ground: 0xf2f9ff,
-        road: (0x9fb9d6, 0x93aecb),
-        line: 0xffffff,
-        palette: [0x2f8f6b, 0x3aa37a, 0xcfe6ff, 0xffffff],
-        train: 0xe63946,
-        sun: 0xffffff,
-        prop: Prop::Pines,
-        fx: (Fx::Fall, 0xffffff),
-        light: 2.4,
-    },
-    Theme {
-        ground: 0xffe4a1,
-        road: (0x3fb6c8, 0x35a3b4),
-        line: 0xffffff,
-        palette: [0x3fd0b5, 0x8b5a2b, 0xff8a3d, 0x29c2ff],
-        train: 0xff8a3d,
-        sun: 0xffd23f,
-        prop: Prop::Palms,
-        fx: (Fx::Rise, 0xffffff),
-        light: 2.8,
-    },
-    Theme {
-        ground: 0x241552,
-        road: (0x3b2a8c, 0x31237a),
-        line: 0x6ef0ff,
-        palette: [0xff8fc0, 0x6ec3ff, 0xffd23f, 0x4fd8b0],
-        train: 0x8f82ff,
-        sun: 0xff8fc0,
-        prop: Prop::Planets,
-        fx: (Fx::Twinkle, 0xffffff),
-        light: 1.3,
-    },
-    Theme {
-        ground: 0x2a1a3f,
-        road: (0x3d2b55, 0x34244a),
-        line: 0xff8a3d,
-        palette: [0xff8a3d, 0x4a3b6b, 0x7c6a9e, 0x9be15d],
-        train: 0x7c6a9e,
-        sun: 0xfff4c2,
-        prop: Prop::Pumpkins,
-        fx: (Fx::Float, 0xff8a3d),
-        light: 1.2,
-    },
-    Theme {
-        ground: 0xf5d78e,
-        road: (0x2a7fb5, 0x2472a3),
-        line: 0xbff3ff,
-        palette: [0xff7aa2, 0xffa64d, 0xc9a7ff, 0x4fd8b0],
-        train: 0xffd23f,
-        sun: 0xbff3ff,
-        prop: Prop::Coral,
-        fx: (Fx::Rise, 0xffffff),
-        light: 1.8,
-    },
-];
-
-/// Builds one piece of scenery for `theme`, at the origin of a new group.
-fn build_prop(scene: &mut Scene, shapes: &Shapes, theme: &Theme, seed: u32) -> ObjectId {
-    let g = group(scene, None);
-    let r = |k: u32| rnd(seed * 7 + k);
-    let pick = |k: u32| theme.palette[(r(k) * 4.0) as usize % 4];
-    let s = &shapes.sphere;
-    match theme.prop {
-        Prop::Buildings => {
-            let (w, h, d) = (1.8 + r(1) * 1.6, 3.0 + r(2) * 6.0, 1.8 + r(3) * 1.4);
-            part(
-                scene,
-                g,
-                &shapes.cube,
-                standard(pick(4), 0.6),
-                [0.0, h / 2.0, 0.0],
-                [w, h, d],
-                [0.0; 3],
-                true,
-            );
-            let rows = (h / 1.1) as i32;
-            for i in 0..rows {
-                let lit = r(10 + i as u32) > 0.35;
-                let m = if lit {
-                    glow(0xfff1a8)
-                } else {
-                    standard(0x3b2f6b, 0.3)
-                };
-                for side in [-1.0_f32, 1.0] {
-                    part(
-                        scene,
-                        g,
-                        &shapes.cube,
-                        m.clone(),
-                        [side * (w / 2.0 + 0.01), 0.8 + i as f32 * 1.1, 0.0],
-                        [0.02, 0.45, d * 0.7],
-                        [0.0; 3],
-                        false,
-                    );
-                }
-            }
-            part(
-                scene,
-                g,
-                &shapes.cube,
-                standard(0xffffff, 0.5),
-                [0.0, h + 0.1, 0.0],
-                [w + 0.2, 0.2, d + 0.2],
-                [0.0; 3],
-                false,
-            );
-        }
-        Prop::Candy => {
-            if r(1) > 0.5 {
-                let h = 2.2 + r(2) * 1.8;
-                part(
-                    scene,
-                    g,
-                    &shapes.cylinder,
-                    standard(0xffffff, 0.4),
-                    [0.0, h / 2.0, 0.0],
-                    [0.08, h, 0.08],
-                    [0.0; 3],
-                    true,
-                );
-                part(
-                    scene,
-                    g,
-                    &shapes.cylinder,
-                    standard(pick(3), 0.25),
-                    [0.0, h + 0.5, 0.0],
-                    [0.8, 0.22, 0.8],
-                    [FRAC_PI_2, 0.0, 0.0],
-                    true,
-                );
-                part(
-                    scene,
-                    g,
-                    &shapes.torus,
-                    standard(0xffffff, 0.3),
-                    [0.0, h + 0.5, 0.0],
-                    [0.5, 0.5, 0.9],
-                    [0.0; 3],
-                    false,
-                );
-            } else {
-                part(
-                    scene,
-                    g,
-                    &shapes.cylinder,
-                    standard(0xd99a6c, 0.6),
-                    [0.0, 0.5, 0.0],
-                    [0.8, 1.0, 0.8],
-                    [0.0; 3],
-                    true,
-                );
-                part(
-                    scene,
-                    g,
-                    s,
-                    standard(pick(3), 0.45),
-                    [0.0, 1.1, 0.0],
-                    [0.95, 0.65, 0.95],
-                    [0.0; 3],
-                    true,
-                );
-                part(
-                    scene,
-                    g,
-                    s,
-                    glow(0xe63946),
-                    [0.0, 1.85, 0.0],
-                    [0.18; 3],
-                    [0.0; 3],
-                    false,
-                );
-            }
-        }
-        Prop::Mushrooms => {
-            let h = 0.8 + r(1) * 1.8;
-            part(
-                scene,
-                g,
-                &shapes.cylinder,
-                standard(0xfff3e0, 0.7),
-                [0.0, h / 2.0, 0.0],
-                [0.25, h, 0.25],
-                [0.0; 3],
-                true,
-            );
-            let cap = pick(2);
-            part(
-                scene,
-                g,
-                s,
-                MeshStandardMaterial::new()
-                    .color(cap)
-                    .emissive(cap)
-                    .roughness(0.5),
-                [0.0, h, 0.0],
-                [1.0 + r(3) * 0.4, 0.55, 1.0 + r(3) * 0.4],
-                [0.0; 3],
-                true,
-            );
-            for i in 0..5 {
-                let a = i as f32 * 1.3 + r(4) * 2.0;
-                part(
-                    scene,
-                    g,
-                    &shapes.sphere_lo,
-                    glow(0xffffff),
-                    [a.cos() * 0.6, h + 0.32, a.sin() * 0.6],
-                    [0.11; 3],
-                    [0.0; 3],
-                    false,
-                );
-            }
-        }
-        Prop::Pines => {
-            let h = 2.5 + r(1) * 2.5;
-            part(
-                scene,
-                g,
-                &shapes.cylinder,
-                standard(0x8b5a2b, 0.8),
-                [0.0, 0.4, 0.0],
-                [0.2, 0.8, 0.2],
-                [0.0; 3],
-                true,
-            );
-            for i in 0..3 {
-                let k = i as f32;
-                let w = 1.3 - k * 0.32;
-                part(
-                    scene,
-                    g,
-                    &shapes.cone,
-                    standard(pick(1 + i), 0.7),
-                    [0.0, 0.9 + k * h * 0.25, 0.0],
-                    [w, h * 0.4, w],
-                    [0.0; 3],
-                    true,
-                );
-                part(
-                    scene,
-                    g,
-                    &shapes.cone,
-                    standard(0xffffff, 0.8),
-                    [0.0, 1.05 + k * h * 0.25 + h * 0.08, 0.0],
-                    [w * 0.55, h * 0.18, w * 0.55],
-                    [0.0; 3],
-                    false,
-                );
-            }
-        }
-        Prop::Palms => {
-            let h = 3.2 + r(1) * 2.0;
-            let lean = (r(2) - 0.5) * 0.5;
-            part(
-                scene,
-                g,
-                &shapes.cylinder,
-                standard(0x9c6b3c, 0.8),
-                [lean * h * 0.5, h / 2.0, 0.0],
-                [0.16, h, 0.16],
-                [0.0, 0.0, -lean],
-                true,
-            );
-            for i in 0..6 {
-                let a = i as f32 / 6.0 * TAU;
-                part(
-                    scene,
-                    g,
-                    s,
-                    standard(0x2fbf71, 0.6),
-                    [lean * h + a.cos() * 0.8, h + 0.1, a.sin() * 0.8],
-                    [0.95, 0.12, 0.32],
-                    [0.0, -a, -0.35],
-                    true,
-                );
-            }
-            part(
-                scene,
-                g,
-                s,
-                standard(0x7a4a24, 0.6),
-                [lean * h, h - 0.15, 0.2],
-                [0.18; 3],
-                [0.0; 3],
-                false,
-            );
-        }
-        Prop::Planets => {
-            let size = 0.6 + r(1) * 1.2;
-            let y = 2.0 + r(2) * 5.0;
-            part(
-                scene,
-                g,
-                s,
-                MeshStandardMaterial::new()
-                    .color(pick(3))
-                    .emissive(pick(3))
-                    .roughness(0.5),
-                [0.0, y, 0.0],
-                [size; 3],
-                [0.0; 3],
-                false,
-            );
-            if r(4) > 0.4 {
-                part(
-                    scene,
-                    g,
-                    &shapes.torus,
-                    glow(0xffd23f),
-                    [0.0, y, 0.0],
-                    [size * 1.6, size * 1.6, size * 0.5],
-                    [1.2, 0.3, 0.0],
-                    false,
-                );
-            }
-            part(
-                scene,
-                g,
-                &shapes.cone,
-                standard(0x3b2a8c, 0.6),
-                [0.0, 0.5, 0.0],
-                [0.6, 1.0 + r(5), 0.6],
-                [0.0; 3],
-                true,
-            );
-        }
-        Prop::Pumpkins => {
-            if r(1) > 0.4 {
-                let k = 0.6 + r(2) * 0.6;
-                part(
-                    scene,
-                    g,
-                    s,
-                    MeshStandardMaterial::new()
-                        .color(0xff8a3d)
-                        .emissive(0x6b2a00)
-                        .roughness(0.5),
-                    [0.0, 0.45 * k, 0.0],
-                    [0.7 * k, 0.5 * k, 0.7 * k],
-                    [0.0; 3],
-                    true,
-                );
-                part(
-                    scene,
-                    g,
-                    &shapes.cylinder,
-                    standard(0x4f7a2a, 0.7),
-                    [0.0, 0.95 * k, 0.0],
-                    [0.07, 0.25, 0.07],
-                    [0.0; 3],
-                    false,
-                );
-                for x in [-0.22, 0.22] {
-                    part(
-                        scene,
-                        g,
-                        &shapes.cone,
-                        glow(0xffd23f),
-                        [x * k, 0.5 * k, 0.66 * k],
-                        [0.09, 0.12, 0.02],
-                        [FRAC_PI_2, 0.0, 0.0],
-                        false,
-                    );
-                }
-            } else {
-                part(
-                    scene,
-                    g,
-                    &shapes.cylinder,
-                    standard(0x3a2a4f, 0.9),
-                    [0.0, 1.5, 0.0],
-                    [0.14, 3.0, 0.14],
-                    [0.0, 0.0, 0.1],
-                    true,
-                );
-                for i in 0..3 {
-                    let a = i as f32 * 2.1;
-                    part(
-                        scene,
-                        g,
-                        &shapes.cylinder,
-                        standard(0x3a2a4f, 0.9),
-                        [a.cos() * 0.4, 2.4 + i as f32 * 0.25, a.sin() * 0.4],
-                        [0.06, 1.0, 0.06],
-                        [a.sin() * 0.9, 0.0, a.cos() * 0.9],
-                        false,
-                    );
-                }
-            }
-        }
-        Prop::Coral => {
-            for i in 0..3 {
-                let k = i as f32;
-                let h = 0.8 + r(i) * 1.8;
-                let c = pick(5 + i);
-                part(
-                    scene,
-                    g,
-                    &shapes.cylinder,
-                    standard(c, 0.6),
-                    [k * 0.35 - 0.35, h / 2.0, r(9 + i) * 0.4],
-                    [0.15, h, 0.15],
-                    [0.0, 0.0, (k - 1.0) * 0.3],
-                    true,
-                );
-                part(
-                    scene,
-                    g,
-                    s,
-                    glow(c),
-                    [k * 0.35 - 0.35 + (k - 1.0) * h * -0.3, h, r(9 + i) * 0.4],
-                    [0.2; 3],
-                    [0.0; 3],
-                    false,
-                );
-            }
-        }
-    }
-    g
-}
+use super::scenery::{self, CHUNK, Fx, THEMES};
 
 /// The view of the camera.
 #[derive(Clone, Copy, PartialEq)]
 pub enum View {
     /// Behind the hero, for playing.
     Chase,
-    /// Slowly swinging around, for the show.
+    /// Swinging gently, for the show.
     Showcase,
 }
 
@@ -1332,8 +835,7 @@ pub struct World3D {
     hero_index: usize,
     hero_holder: ObjectId,
     rig: Rig,
-    tiles: Vec<ObjectId>,
-    dashes: Vec<ObjectId>,
+    chunks: Vec<ObjectId>,
     props: Vec<(ObjectId, f32, f32)>,
     clouds: Vec<(ObjectId, f32)>,
     fx: Vec<(ObjectId, [f32; 3])>,
@@ -1350,32 +852,33 @@ impl World3D {
         let shapes = Shapes::new();
         let mut scene = Scene::new();
         let placeholder = scene.add(Group::new());
+        let rig = Rig {
+            root: placeholder,
+            body: placeholder,
+            feet: [placeholder; 2],
+            arms: [placeholder; 2],
+            ears: Vec::new(),
+            tail: None,
+            wings: Vec::new(),
+            spin: Vec::new(),
+        };
+        let pool = || Pool { items: Vec::new() };
         let mut world = World3D {
             scene,
-            camera: PerspectiveCamera::new(55.0, 1.0, 0.1, 200.0),
+            camera: PerspectiveCamera::new(55.0, 1.0, 0.1, 260.0),
             shapes,
-            theme,
-            hero_index: hero,
+            theme: theme % THEMES.len(),
+            hero_index: hero % HEROES.len(),
             hero_holder: placeholder,
-            rig: Rig {
-                root: placeholder,
-                body: placeholder,
-                feet: [placeholder; 2],
-                arms: [placeholder; 2],
-                ears: Vec::new(),
-                tail: None,
-                wings: Vec::new(),
-                spin: Vec::new(),
-            },
-            tiles: Vec::new(),
-            dashes: Vec::new(),
+            rig,
+            chunks: Vec::new(),
             props: Vec::new(),
             clouds: Vec::new(),
             fx: Vec::new(),
-            coins: Pool { items: Vec::new() },
-            barriers: Pool { items: Vec::new() },
-            bars: Pool { items: Vec::new() },
-            trains: Pool { items: Vec::new() },
+            coins: pool(),
+            barriers: pool(),
+            bars: pool(),
+            trains: pool(),
             view,
             shake: 0.0,
         };
@@ -1392,7 +895,7 @@ impl World3D {
     }
 
     pub fn set_hero(&mut self, hero: usize) {
-        if hero == self.hero_index {
+        if hero % HEROES.len() == self.hero_index {
             return;
         }
         self.hero_index = hero % HEROES.len();
@@ -1411,283 +914,152 @@ impl World3D {
 
     fn build(&mut self) {
         let theme = &THEMES[self.theme];
-        let scene = &mut self.scene;
-        *scene = Scene::new();
-        scene.background = None;
         let shapes = &self.shapes;
+        let mut scene = Scene::new();
+        scene.background = None;
 
         scene.add(HemisphereLight::new(
             0xffffff,
             theme.ground,
-            theme.light * 0.55,
+            theme.light * 0.6,
         ));
-        let sun = scene.add(DirectionalLight::new(0xfff4e0, theme.light));
-        scene[sun].position.set(6.0, 12.0, 6.0);
+        let sun = scene.add(DirectionalLight::new(theme.key, theme.light));
+        scene[sun].position.set(7.0, 13.0, 5.0);
         scene[sun].cast_shadow = true;
-        scene[sun].shadow.extent = Some(16.0);
-        scene[sun].shadow.map_size = 1024;
+        scene[sun].shadow.extent = Some(18.0);
+        scene[sun].shadow.map_size = 2048;
+        scene[sun].shadow.radius = 2.0;
+        let fill = scene.add(DirectionalLight::new(0xc9b8ff, theme.light * 0.25));
+        scene[fill].position.set(-8.0, 4.0, -6.0);
 
-        // Ground, road, dashes.
+        // The ground, far mountains or skyline.
         let ground = scene.add(Mesh::new(
-            PlaneGeometry::new(160.0, 200.0),
+            PlaneGeometry::new(260.0, 260.0),
             standard(theme.ground, 0.95),
         ));
         scene[ground].rotation.x = -FRAC_PI_2;
-        scene[ground].position.set(0.0, -0.02, -60.0);
+        scene[ground].position.set(0.0, -0.01, -100.0);
         scene[ground].receive_shadow = true;
-        self.tiles.clear();
-        let count = ((SPAN + BEHIND) / 4.0) as usize;
-        for i in 0..count {
-            let c = if i % 2 == 0 {
-                theme.road.0
-            } else {
-                theme.road.1
-            };
-            let t = scene.add(Mesh::new(shapes.cube.clone(), standard(c, 0.8)));
-            scene[t].scale.set(LANE * 3.2, 0.1, 4.0);
-            scene[t].receive_shadow = true;
-            self.tiles.push(t);
-        }
-        // Side rails.
-        for side in [-1.0_f32, 1.0] {
-            let rail = scene.add(Mesh::new(shapes.cube.clone(), standard(0xffffff, 0.4)));
-            scene[rail].scale.set(0.18, 0.25, SPAN + BEHIND);
-            scene[rail]
-                .position
-                .set(side * LANE * 1.65, 0.1, -(SPAN - BEHIND) / 2.0);
-            scene[rail].receive_shadow = true;
-        }
-        self.dashes.clear();
-        for i in 0..(count * 2) {
-            let d = scene.add(Mesh::new(shapes.cube.clone(), glow(theme.line)));
-            let lane = if i % 2 == 0 { -0.5 } else { 0.5 };
-            scene[d].scale.set(0.12, 0.02, 1.6);
-            scene[d].position.set(lane * LANE, 0.06, 0.0);
-            self.dashes.push(d);
-        }
+        scenery::horizon(&mut scene, shapes, theme);
+
+        // The railway, in pieces that loop.
+        self.chunks = (0..((SPAN + BEHIND) / CHUNK).ceil() as u32 + 1)
+            .map(|i| {
+                scenery::track_chunk(&mut scene, shapes, theme, LANE, i + self.theme as u32 * 13)
+            })
+            .collect();
 
         // Scenery on both sides.
         self.props.clear();
-        for i in 0..22u32 {
+        let count = 20u32;
+        for i in 0..count {
             let side = if i % 2 == 0 { -1.0 } else { 1.0 };
-            let id = build_prop(scene, shapes, theme, i + self.theme as u32 * 101);
-            let x = side * (LANE * 1.65 + 2.6 + rnd(i * 3 + 1) * 5.0);
-            let slot = i as f32 / 22.0 * (SPAN + BEHIND) + rnd(i) * 2.0;
-            scene[id].rotation.y = rnd(i * 5) * TAU;
+            let seed = i + self.theme as u32 * 101;
+            let id = scenery::prop(&mut scene, shapes, theme, seed, side);
+            let x = side * (LANE * 1.5 + 6.6 + scenery::rnd(i * 3 + 1) * 3.0);
+            let slot =
+                (i / 2) as f32 / (count / 2) as f32 * (SPAN + BEHIND) + scenery::rnd(i) * 3.0;
             self.props.push((id, x, slot));
         }
 
-        // Sky: the sun (or a moon), clouds.
+        // The sun (or a moon) with a halo, and clouds.
         let sky = scene.add(Mesh::new(shapes.sphere.clone(), glow(theme.sun)));
-        scene[sky].position.set(26.0, 26.0, -110.0);
-        scene[sky].scale.set(7.0, 7.0, 7.0);
+        scene[sky].position.set(40.0, 38.0, -170.0);
+        scene[sky].scale.set(9.0, 9.0, 9.0);
+        let halo = scene.add(Mesh::new(
+            shapes.sphere.clone(),
+            MeshStandardMaterial::new()
+                .color(theme.sun)
+                .emissive(theme.sun)
+                .opacity(0.18)
+                .transparent(true),
+        ));
+        scene[halo].position.set(40.0, 38.0, -172.0);
+        scene[halo].scale.set(15.0, 15.0, 15.0);
         self.clouds.clear();
-        if !matches!(theme.prop, Prop::Planets | Prop::Coral) {
-            for i in 0..6u32 {
-                let c = group(scene, None);
-                for k in 0..4u32 {
-                    let r = 1.0 + rnd(i * 9 + k) * 1.2;
-                    part(
-                        scene,
-                        c,
-                        &shapes.sphere_lo,
-                        standard(0xffffff, 1.0).emissive(0x404050),
-                        [k as f32 * 1.3 - 2.0, rnd(i + k * 4) * 0.8, 0.0],
-                        [r, r * 0.8, r],
+        if !matches!(theme.prop, scenery::Prop::Space | scenery::Prop::Coral) {
+            for i in 0..8u32 {
+                let mut k = scenery::Kit::new(shapes);
+                let white = scenery::mat(0xffffff, 1.0).emissive(0x3a3a4a);
+                for j in 0..6u32 {
+                    let r = 1.2 + scenery::rnd(i * 9 + j) * 1.6;
+                    k.add(
+                        &white,
+                        scenery::Sh::Low,
+                        [
+                            j as f32 * 1.4 - 3.5,
+                            (scenery::rnd(i + j * 4) - 0.3) * 1.2,
+                            scenery::rnd(i + j) * 1.5,
+                        ],
+                        [r, r * 0.75, r],
                         [0.0; 3],
                         false,
                     );
                 }
+                let c = k.finish(&mut scene, None);
                 scene[c].position.set(
-                    (rnd(i * 2) - 0.5) * 70.0,
-                    11.0 + rnd(i * 3) * 8.0,
-                    -30.0 - rnd(i * 7) * 60.0,
+                    (scenery::rnd(i * 2) - 0.5) * 120.0,
+                    16.0 + scenery::rnd(i * 3) * 12.0,
+                    -50.0 - scenery::rnd(i * 7) * 90.0,
                 );
-                self.clouds.push((c, rnd(i * 11) * 0.6 + 0.3));
+                self.clouds.push((c, scenery::rnd(i * 11) * 0.8 + 0.3));
             }
         }
 
         // Weather.
         self.fx.clear();
-        for i in 0..36u32 {
-            let p = scene.add(Mesh::new(shapes.sphere_lo.clone(), glow(theme.fx.1)));
-            let s = 0.05 + rnd(i * 13) * 0.08;
+        for i in 0..40u32 {
+            let colour = if theme.fx.0 == Fx::Confetti {
+                theme.palette[i as usize % 4]
+            } else {
+                theme.fx.1
+            };
+            let p = scene.add(Mesh::new(shapes.sphere_lo.clone(), glow(colour)));
+            let s = 0.05 + scenery::rnd(i * 13) * 0.08;
             scene[p].scale.set(s, s, s);
             if theme.fx.0 == Fx::Confetti {
-                scene[p].scale.set(0.12, 0.04, 0.08);
-                if let Some(m) = scene[p].mesh_mut() {
-                    m.material = glow(theme.palette[i as usize % 4]).into();
-                }
+                scene[p].scale.set(0.14, 0.03, 0.09);
             }
-            let seed = [(rnd(i) - 0.5) * 24.0, rnd(i * 2) * 10.0, -rnd(i * 3) * 50.0];
+            let seed = [
+                (scenery::rnd(i) - 0.5) * 26.0,
+                scenery::rnd(i * 2) * 10.0,
+                -scenery::rnd(i * 3) * 50.0,
+            ];
             self.fx.push((p, seed));
         }
 
         // The pools of things on the track.
-        let mk = |scene: &mut Scene, n: usize, f: &dyn Fn(&mut Scene) -> ObjectId| Pool {
-            items: (0..n).map(|_| f(scene)).collect(),
+        self.coins = Pool {
+            items: (0..40).map(|_| scenery::coin(&mut scene, shapes)).collect(),
         };
-        self.coins = mk(scene, 40, &|scene| {
-            let g = group(scene, None);
-            part(
-                scene,
-                g,
-                &shapes.cylinder,
-                MeshStandardMaterial::new()
-                    .color(0xffd23f)
-                    .emissive(0x7a5200)
-                    .metalness(0.7)
-                    .roughness(0.25),
-                [0.0; 3],
-                [0.42, 0.1, 0.42],
-                [FRAC_PI_2, 0.0, 0.0],
-                true,
-            );
-            part(
-                scene,
-                g,
-                &shapes.cylinder,
-                glow(0xffe680),
-                [0.0, 0.0, 0.0],
-                [0.26, 0.12, 0.26],
-                [FRAC_PI_2, 0.0, 0.0],
-                false,
-            );
-            g
-        });
-        self.barriers = mk(scene, 12, &|scene| {
-            let g = group(scene, None);
-            for x in [-0.85, 0.85] {
-                part(
-                    scene,
-                    g,
-                    &shapes.cube,
-                    standard(0x2b2440, 0.5),
-                    [x, 0.5, 0.0],
-                    [0.14, 1.0, 0.14],
-                    [0.0; 3],
-                    true,
-                );
-            }
-            for i in 0..4 {
-                let c = if i % 2 == 0 { 0xff5fa2 } else { 0xffffff };
-                part(
-                    scene,
-                    g,
-                    &shapes.cube,
-                    standard(c, 0.45),
-                    [-0.675 + i as f32 * 0.45, 0.78, 0.0],
-                    [0.45, 0.42, 0.16],
-                    [0.0; 3],
-                    true,
-                );
-            }
-            g
-        });
-        self.bars = mk(scene, 12, &|scene| {
-            let g = group(scene, None);
-            for x in [-0.95, 0.95] {
-                part(
-                    scene,
-                    g,
-                    &shapes.cube,
-                    standard(0x2b2440, 0.5),
-                    [x, 1.45, 0.0],
-                    [0.16, 2.9, 0.16],
-                    [0.0; 3],
-                    true,
-                );
-            }
-            for i in 0..5 {
-                let c = if i % 2 == 0 { 0xffd23f } else { 0x2b2440 };
-                part(
-                    scene,
-                    g,
-                    &shapes.cube,
-                    standard(c, 0.45),
-                    [-0.8 + i as f32 * 0.4, 2.55, 0.0],
-                    [0.4, 0.55, 0.2],
-                    [0.0; 3],
-                    true,
-                );
-            }
-            g
-        });
-        let train_c = theme.train;
-        self.trains = mk(scene, 10, &|scene| {
-            let g = group(scene, None);
-            let len = Kind::Train.length();
-            part(
-                scene,
-                g,
-                &shapes.cube,
-                standard(train_c, 0.4).metalness(0.2),
-                [0.0, 1.75, -len / 2.0],
-                [1.9, 3.1, len],
-                [0.0; 3],
-                true,
-            );
-            part(
-                scene,
-                g,
-                &shapes.cylinder,
-                standard(0xffffff, 0.4),
-                [0.0, 3.3, -len / 2.0],
-                [0.95, len, 0.3],
-                [FRAC_PI_2, 0.0, 0.0],
-                true,
-            );
-            part(
-                scene,
-                g,
-                &shapes.cube,
-                glow(0xbff3ff),
-                [0.0, 2.45, 0.02],
-                [1.5, 0.9, 0.05],
-                [0.0; 3],
-                false,
-            );
-            for side in [-1.0_f32, 1.0] {
-                part(
-                    scene,
-                    g,
-                    &shapes.cube,
-                    glow(0xbff3ff),
-                    [side * 0.96, 2.45, -len / 2.0],
-                    [0.04, 0.7, len * 0.85],
-                    [0.0; 3],
-                    false,
-                );
-                part(
-                    scene,
-                    g,
-                    &shapes.sphere,
-                    glow(0xffd23f),
-                    [side * 0.6, 0.9, 0.04],
-                    [0.16, 0.16, 0.06],
-                    [0.0; 3],
-                    false,
-                );
-            }
-            part(
-                scene,
-                g,
-                &shapes.cube,
-                standard(0x2b2440, 0.6),
-                [0.0, 0.2, -len / 2.0],
-                [1.95, 0.4, len],
-                [0.0; 3],
-                false,
-            );
-            g
-        });
+        self.barriers = Pool {
+            items: (0..12)
+                .map(|_| scenery::barrier(&mut scene, shapes))
+                .collect(),
+        };
+        self.bars = Pool {
+            items: (0..12)
+                .map(|_| scenery::gantry(&mut scene, shapes))
+                .collect(),
+        };
+        self.trains = Pool {
+            items: (0..10)
+                .map(|_| scenery::train(&mut scene, shapes, theme, Kind::Train.length()))
+                .collect(),
+        };
         for pool in [&self.coins, &self.barriers, &self.bars, &self.trains] {
-            pool.hide(scene);
+            pool.hide(&mut scene);
         }
 
         // The hero.
-        self.hero_holder = group(scene, None);
-        self.rig = build_hero(scene, shapes, self.hero_holder, &HEROES[self.hero_index]);
+        self.hero_holder = group(&mut scene, None);
+        self.rig = build_hero(
+            &mut scene,
+            shapes,
+            self.hero_holder,
+            &HEROES[self.hero_index],
+        );
+        self.scene = scene;
     }
 
     /// Places everything for the state of `game`, at `t` seconds.
@@ -1696,19 +1068,16 @@ impl World3D {
         let dist = game.distance;
         let total = SPAN + BEHIND;
         // The track flows towards the camera.
-        let wrap = |slot: f32| -((slot - dist).rem_euclid(total) - BEHIND);
-        for (i, tile) in self.tiles.iter().enumerate() {
-            let z = wrap(i as f32 * 4.0);
-            scene[*tile].position.set(0.0, -0.05, z);
-        }
-        for (i, dash) in self.dashes.iter().enumerate() {
-            let z = wrap((i / 2) as f32 * 4.0);
-            scene[*dash].position.z = z;
+        let wrap = |slot: f32, span: f32| -((slot - dist).rem_euclid(span) - BEHIND);
+        let chunk_span = self.chunks.len() as f32 * CHUNK;
+        for (i, chunk) in self.chunks.iter().enumerate() {
+            let z = -((i as f32 * CHUNK - dist).rem_euclid(chunk_span) - BEHIND - CHUNK);
+            scene[*chunk].position.set(0.0, 0.0, z);
         }
         for (id, x, slot) in &self.props {
-            let z = wrap(*slot);
+            let z = wrap(*slot, total);
             // Grows from the horizon instead of popping in.
-            let grow = ((-z - (SPAN - 14.0)) / 14.0).clamp(0.0, 1.0);
+            let grow = ((-z - (SPAN - 16.0)) / 16.0).clamp(0.0, 1.0);
             let k = 1.0 - grow * grow;
             let o = &mut scene[*id];
             o.position.set(*x, 0.0, z);
@@ -1718,8 +1087,8 @@ impl World3D {
         for (id, speed) in &self.clouds {
             let o = &mut scene[*id];
             o.position.x += speed * dt;
-            if o.position.x > 40.0 {
-                o.position.x = -40.0;
+            if o.position.x > 70.0 {
+                o.position.x = -70.0;
             }
         }
         let fx = THEMES[self.theme].fx.0;
@@ -1758,7 +1127,8 @@ impl World3D {
         }
         let (mut c, mut b, mut r, mut tr) = (0, 0, 0, 0);
         for thing in &game.things {
-            if thing.taken || thing.z > SPAN - 6.0 {
+            // Far ahead, or well behind the hero (a train would fill the camera).
+            if thing.taken || thing.z > SPAN - 6.0 || thing.z < -5.0 {
                 continue;
             }
             let x = thing.lane as f32 * LANE;
@@ -1776,33 +1146,30 @@ impl World3D {
                     self.coins
                         .items
                         .get(c - 1)
-                        .map(|id| (*id, if over { 2.2 } else { 0.9 }))
+                        .map(|id| (*id, if over { 2.2 } else { 1.0 }))
                 }
                 Kind::Barrier => {
                     b += 1;
-                    self.barriers.items.get(b - 1).map(|id| (*id, 0.0))
+                    self.barriers.items.get(b - 1).map(|id| (*id, 0.25))
                 }
                 Kind::Bar => {
                     r += 1;
-                    self.bars.items.get(r - 1).map(|id| (*id, 0.0))
+                    self.bars.items.get(r - 1).map(|id| (*id, 0.25))
                 }
                 Kind::Train => {
                     tr += 1;
-                    self.trains.items.get(tr - 1).map(|id| (*id, 0.0))
+                    self.trains.items.get(tr - 1).map(|id| (*id, 0.25))
                 }
             };
             if let Some((id, y)) = slot {
                 let o = &mut scene[id];
                 o.visible = true;
-                o.position.set(
-                    x,
-                    y + if thing.kind == Kind::Coin {
-                        (t * 4.0 + z).sin() * 0.12
-                    } else {
-                        0.0
-                    },
-                    z,
-                );
+                let bob = if thing.kind == Kind::Coin {
+                    (t * 4.0 + z).sin() * 0.12
+                } else {
+                    0.0
+                };
+                o.position.set(x, y + bob, z);
                 o.scale.set(k, k, k);
                 if thing.kind == Kind::Coin {
                     o.rotation.y = t * 4.0 + z * 0.3;
@@ -1810,7 +1177,7 @@ impl World3D {
             }
         }
 
-        // The hero.
+        // The hero, running on the rails.
         let anim = match game.state {
             State::Over => Anim::Fall,
             State::Ready => Anim::Idle,
@@ -1821,7 +1188,7 @@ impl World3D {
         let hx = game.x * LANE;
         {
             let o = &mut scene[self.hero_holder];
-            o.position.set(hx, 0.0, 0.0);
+            o.position.set(hx, 0.25, 0.0);
             o.rotation.y = PI - (game.lane as f32 - game.x) * 0.5;
         }
         animate(scene, &self.rig, anim, t);
@@ -1834,18 +1201,18 @@ impl World3D {
             View::Chase => {
                 cam.position.set(
                     hx * 0.55 + (t * 60.0).sin() * jitter,
-                    3.6 + game.y * 0.25,
-                    7.4,
+                    4.3 + game.y * 0.25,
+                    7.6,
                 );
-                cam.look_at([hx * 0.3, 1.1, -10.0]);
+                cam.look_at([hx * 0.3, 1.2, -10.0]);
             }
             View::Showcase => {
                 // Behind the hero, swinging gently from one side to the other.
-                let a = (t * 0.22).sin() * 0.42;
+                let a = (t * 0.22).sin() * 0.3;
                 let d = 9.6;
                 cam.position.set(
                     hx * 0.5 + a.sin() * d,
-                    4.5 + (t * 0.35).sin() * 0.35,
+                    5.4 + (t * 0.35).sin() * 0.35,
                     a.cos() * d,
                 );
                 cam.look_at([hx * 0.4, 1.6, -10.0]);

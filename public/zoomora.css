@@ -6099,3 +6099,243 @@ html:not(.has-js) .v1__bar {
   font-weight: 800;
   animation: spin 4s linear infinite;
 }
+
+/* ----- World illustrations (SVG) ----------------------------------------------------------- */
+
+.scene__art,
+.scene__art .world-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scene--city .scene__fx,
+.scene--tropical .scene__fx {
+  display: none;
+}
+
+.world-svg * {
+  transform-box: view-box;
+}
+
+.w-cloud {
+  animation: w-cloud 26s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -9s);
+}
+
+@keyframes w-cloud {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(50px);
+  }
+}
+
+.w-twinkle {
+  animation: w-twinkle 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.3s);
+}
+
+@keyframes w-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.w-blink {
+  animation: w-blink 3.2s steps(2) infinite;
+  animation-delay: calc(var(--i, 0) * -0.7s);
+}
+
+@keyframes w-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.w-rays {
+  animation: spin 60s linear infinite;
+}
+
+.w-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: w-pulse 3s ease-in-out infinite;
+}
+
+@keyframes w-pulse {
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+.w-sway {
+  animation: w-sway 4s ease-in-out infinite;
+}
+
+@keyframes w-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+.w-bob {
+  animation: w-bob 3s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.8s);
+}
+
+@keyframes w-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.w-coin {
+  animation: w-coin 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.25s);
+}
+
+@keyframes w-coin {
+  0%,
+  100% {
+    transform: scaleX(1) translateY(0);
+  }
+  50% {
+    transform: scaleX(0.25) translateY(-4px);
+  }
+}
+
+.w-glint {
+  animation: w-glint 1.6s linear infinite;
+}
+
+@keyframes w-glint {
+  to {
+    stroke-dashoffset: -132;
+  }
+}
+
+.w-firefly {
+  animation: w-firefly 4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+  filter: drop-shadow(0 0 4px #d4ff7a);
+}
+
+@keyframes w-firefly {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate(10px, -14px);
+    opacity: 1;
+  }
+}
+
+.w-wave {
+  animation: w-wave 3s linear infinite;
+}
+
+@keyframes w-wave {
+  to {
+    transform: translateX(40px);
+  }
+}
+
+.w-meteor {
+  animation: w-meteor 4s ease-in infinite;
+}
+
+@keyframes w-meteor {
+  0%,
+  60% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-220px, 130px);
+    opacity: 0;
+  }
+}
+
+.w-bat {
+  animation: w-bat 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -2s);
+}
+
+@keyframes w-bat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 60px -20px;
+  }
+}
+
+.w-ray {
+  animation: w-ray 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+}
+
+@keyframes w-ray {
+  50% {
+    opacity: 0.02;
+  }
+}
+
+.w-fish {
+  animation: w-fish 9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -3s);
+}
+
+@keyframes w-fish {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-60px, 8px);
+  }
+}
+
+.w-bubble {
+  animation: w-bubble 5s linear infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+
+@keyframes w-bubble {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-240px);
+    opacity: 0;
+  }
+}
+
+/* The heroes' tuft of hair. */
+.h-tuft {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+[data-anim="run"] .h-tuft {
+  animation: ear-run 0.36s ease-in-out infinite;
+}
