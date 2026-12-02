@@ -32,12 +32,12 @@ impl Merge {
     fn add(&mut self, g: &Geometry, p: [f32; 3], s: [f32; 3], r: [f32; 3]) {
         let q = Quaternion::from_euler(Euler::new(r[0], r[1], r[2]));
         let base = (self.pos.len() / 3) as u32;
-        for v in g.positions.chunks_exact(3) {
+        for v in g.positions.as_chunks::<3>().0 {
             let local = Vector3::new(v[0] * s[0], v[1] * s[1], v[2] * s[2]).apply_quaternion(q);
             self.pos
                 .extend([local.x + p[0], local.y + p[1], local.z + p[2]]);
         }
-        for n in g.normals.chunks_exact(3) {
+        for n in g.normals.as_chunks::<3>().0 {
             let inv = |a: f32, k: f32| if k.abs() < 1e-6 { a } else { a / k };
             let n = Vector3::new(inv(n[0], s[0]), inv(n[1], s[1]), inv(n[2], s[2]))
                 .normalize()
