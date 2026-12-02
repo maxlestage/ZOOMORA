@@ -41,6 +41,7 @@ pub struct Shapes {
     pub(crate) cone: Geometry,
     pub(crate) cylinder: Geometry,
     pub(crate) torus: Geometry,
+    pub(crate) tex: super::textures::Textures,
 }
 
 impl Shapes {
@@ -52,6 +53,7 @@ impl Shapes {
             cone: ConeGeometry::new(1.0, 1.0, 24),
             cylinder: CylinderGeometry::new(1.0, 1.0, 1.0, 24),
             torus: TorusGeometry::new(1.0, 0.28, 12, 40),
+            tex: super::textures::Textures::new(),
         }
     }
 }
@@ -650,6 +652,304 @@ pub fn build_hero(scene: &mut Scene, shapes: &Shapes, parent: ObjectId, hero: &H
         _ => {}
     }
 
+    // A backpack (a jetpack for Tiko), seen from behind while running.
+    let pack = match hero.species {
+        Species::Panda => 0x4a8fff,
+        Species::Night => 0xffe66d,
+        Species::Robot => 0xcfd6ff,
+        _ => accent_c,
+    };
+    if robot {
+        for x in [-0.28, 0.28] {
+            part(
+                scene,
+                body,
+                &shapes.cylinder,
+                standard(pack, 0.3).metalness(0.6),
+                [x, 0.0, -0.72],
+                [0.2, 0.75, 0.2],
+                [0.0; 3],
+                true,
+            );
+            part(
+                scene,
+                body,
+                &shapes.cone,
+                glow(0xff9a3d),
+                [x, -0.5, -0.72],
+                [0.14, 0.32, 0.14],
+                [PI, 0.0, 0.0],
+                false,
+            );
+            part(
+                scene,
+                body,
+                &shapes.sphere,
+                glow(0xffd23f),
+                [x, -0.42, -0.72],
+                [0.1; 3],
+                [0.0; 3],
+                false,
+            );
+        }
+    } else {
+        part(
+            scene,
+            body,
+            &shapes.cube,
+            standard(pack, 0.45),
+            [0.0, 0.0, -0.72],
+            [0.5, 0.52, 0.22],
+            [0.0; 3],
+            true,
+        );
+        part(
+            scene,
+            body,
+            s,
+            standard(pack, 0.45),
+            [0.0, 0.26, -0.72],
+            [0.25, 0.08, 0.11],
+            [0.0; 3],
+            false,
+        );
+        part(
+            scene,
+            body,
+            &shapes.cube,
+            standard(dim_hex(pack), 0.5),
+            [0.0, -0.1, -0.85],
+            [0.36, 0.22, 0.06],
+            [0.0; 3],
+            false,
+        );
+        part(
+            scene,
+            body,
+            &shapes.cube,
+            glow(0xffffff),
+            [0.0, 0.02, -0.885],
+            [0.3, 0.025, 0.01],
+            [0.0; 3],
+            false,
+        );
+        for x in [-0.32, 0.32] {
+            part(
+                scene,
+                body,
+                &shapes.cube,
+                standard(dim_hex(pack), 0.5),
+                [x, 0.2, 0.05],
+                [0.07, 0.7, 0.1],
+                [0.0, 0.0, if x < 0.0 { 0.25 } else { -0.25 }],
+                false,
+            );
+        }
+        part(
+            scene,
+            body,
+            &shapes.torus,
+            standard(0xffd23f, 0.3).metalness(0.6),
+            [0.16, -0.24, -0.9],
+            [0.05; 3],
+            [0.0; 3],
+            false,
+        );
+    }
+    // Each hero's accessory.
+    match hero.species {
+        Species::Fox => {
+            for x in [-0.2, 0.2] {
+                part(
+                    scene,
+                    body,
+                    &shapes.torus,
+                    standard(0xb8742a, 0.3).metalness(0.6),
+                    [x, 0.5, 0.6],
+                    [0.12, 0.12, 0.3],
+                    [-0.35, 0.0, 0.0],
+                    false,
+                );
+                part(
+                    scene,
+                    body,
+                    s,
+                    MeshStandardMaterial::new()
+                        .color(0x6ec3ff)
+                        .emissive(0x1f5a8a)
+                        .roughness(0.05)
+                        .metalness(0.4),
+                    [x, 0.5, 0.6],
+                    [0.1, 0.1, 0.04],
+                    [-0.35, 0.0, 0.0],
+                    false,
+                );
+            }
+        }
+        Species::Rabbit => {
+            for x in [0.12, 0.36] {
+                part(
+                    scene,
+                    body,
+                    &shapes.cone,
+                    standard(0xff5fa2, 0.4),
+                    [x, 0.66, 0.12],
+                    [0.1, 0.18, 0.06],
+                    [0.0, 0.0, if x < 0.2 { FRAC_PI_2 } else { -FRAC_PI_2 }],
+                    false,
+                );
+            }
+            part(
+                scene,
+                body,
+                s,
+                standard(0xff8fc0, 0.4),
+                [0.24, 0.66, 0.14],
+                [0.06; 3],
+                [0.0; 3],
+                false,
+            );
+        }
+        Species::Panda => {
+            for x in [-0.11, 0.11] {
+                part(
+                    scene,
+                    body,
+                    &shapes.cone,
+                    standard(0x4a8fff, 0.4),
+                    [x, -0.52, 0.55],
+                    [0.09, 0.16, 0.05],
+                    [0.0, 0.0, if x < 0.0 { -FRAC_PI_2 } else { FRAC_PI_2 }],
+                    false,
+                );
+            }
+        }
+        Species::Monster => {
+            part(
+                scene,
+                body,
+                s,
+                standard(0xff5fa2, 0.4),
+                [0.0, 0.62, 0.0],
+                [0.48, 0.24, 0.48],
+                [0.0; 3],
+                true,
+            );
+            part(
+                scene,
+                body,
+                &shapes.cylinder,
+                standard(0xffd23f, 0.4),
+                [0.0, 0.66, 0.0],
+                [0.5, 0.05, 0.5],
+                [0.0; 3],
+                false,
+            );
+            part(
+                scene,
+                body,
+                &shapes.cylinder,
+                standard(ink, 0.4),
+                [0.0, 0.92, 0.0],
+                [0.03, 0.2, 0.03],
+                [0.0; 3],
+                false,
+            );
+            let prop = group(scene, Some(body));
+            scene[prop].position.y = 1.02;
+            for (c, a) in [(0x6ec3ff, 0.0_f32), (0x4fd8b0, PI)] {
+                part(
+                    scene,
+                    prop,
+                    s,
+                    standard(c, 0.4),
+                    [a.cos() * 0.22, 0.0, a.sin() * 0.22],
+                    [0.22, 0.03, 0.07],
+                    [0.0; 3],
+                    false,
+                );
+            }
+            spin.push(prop);
+        }
+        Species::Cat => {
+            part(
+                scene,
+                body,
+                &shapes.cylinder,
+                standard(0xc9a26b, 0.7),
+                [0.0, 0.62, 0.0],
+                [0.72, 0.04, 0.72],
+                [0.0; 3],
+                true,
+            );
+            part(
+                scene,
+                body,
+                &shapes.cylinder,
+                standard(0xd9b47a, 0.7),
+                [0.0, 0.78, 0.0],
+                [0.4, 0.32, 0.4],
+                [0.0; 3],
+                true,
+            );
+            part(
+                scene,
+                body,
+                &shapes.cylinder,
+                standard(0xe63946, 0.6),
+                [0.0, 0.7, 0.0],
+                [0.41, 0.08, 0.41],
+                [0.0; 3],
+                false,
+            );
+        }
+        Species::Night => {
+            part(
+                scene,
+                body,
+                s,
+                standard(0x3b2a8c, 0.6),
+                [0.0, -0.15, -0.55],
+                [0.72, 0.8, 0.22],
+                [0.25, 0.0, 0.0],
+                true,
+            );
+            part(
+                scene,
+                body,
+                &shapes.torus,
+                glow(0xffe66d),
+                [0.0, -0.38, 0.62],
+                [0.07, 0.07, 0.3],
+                [0.0; 3],
+                false,
+            );
+        }
+        Species::Magic => {
+            part(
+                scene,
+                body,
+                &shapes.cylinder,
+                standard(0x8b5a2b, 0.6),
+                [0.98, -0.05, 0.3],
+                [0.03, 0.7, 0.03],
+                [0.4, 0.0, -0.5],
+                false,
+            );
+            part(
+                scene,
+                body,
+                s,
+                glow(0xffd23f),
+                [1.15, 0.28, 0.42],
+                [0.1; 3],
+                [0.0; 3],
+                false,
+            );
+        }
+        Species::Robot => {}
+    }
+
     // Arms and feet.
     let arm = |scene: &mut Scene, side: f32| {
         let g = group(scene, Some(body));
@@ -695,6 +995,12 @@ pub fn build_hero(scene: &mut Scene, shapes: &Shapes, parent: ObjectId, hero: &H
         wings,
         spin,
     }
+}
+
+/// A darker shade of a color.
+fn dim_hex(color: u32) -> u32 {
+    let c = |shift: u32| ((((color >> shift) & 0xff) as f32 * 0.72) as u32) << shift;
+    c(16) | c(8) | c(0)
 }
 
 /// Moves a hero's parts for `anim` at time `t` (seconds).
@@ -797,7 +1103,8 @@ pub fn animate(scene: &mut Scene, rig: &Rig, anim: Anim, t: f32) {
         scene[*wing].rotation.y = (t * 18.0).sin() * 0.5 * side;
     }
     for (i, g) in rig.spin.iter().enumerate() {
-        scene[*g].rotation.y = t * 1.6 + i as f32;
+        let speed = if rig.spin.len() == 1 { 18.0 } else { 1.6 };
+        scene[*g].rotation.y = t * speed + i as f32;
     }
 }
 
@@ -939,13 +1246,19 @@ impl World3D {
         scene[sun].shadow.extent = Some(18.0);
         scene[sun].shadow.map_size = 2048;
         scene[sun].shadow.radius = 2.0;
-        let fill = scene.add(DirectionalLight::new(0xc9b8ff, theme.light * 0.25));
+        let fill = scene.add(DirectionalLight::new(0xc9b8ff, theme.light * 0.3));
         scene[fill].position.set(-8.0, 4.0, -6.0);
+        // A rim light from ahead, so the hero and the trains stand out.
+        let rim = scene.add(DirectionalLight::new(0xffd6f0, theme.light * 0.45));
+        scene[rim].position.set(2.0, 6.0, -14.0);
 
         // The ground, far mountains or skyline.
         let ground = scene.add(Mesh::new(
             PlaneGeometry::new(260.0, 260.0),
-            standard(theme.ground, 0.95),
+            MeshStandardMaterial::new()
+                .color(theme.ground)
+                .roughness(0.95)
+                .map(shapes.tex.grass.clone().repeat(90.0, 90.0)),
         ));
         scene[ground].rotation.x = -FRAC_PI_2;
         scene[ground].position.set(0.0, -0.01, -100.0);
@@ -1363,11 +1676,11 @@ impl World3D {
             }
             View::Showcase => {
                 // Behind the hero, swinging gently from one side to the other.
-                let a = (t * 0.22).sin() * 0.3;
+                let a = (t * 0.22).sin() * 0.22;
                 let d = 9.6;
                 cam.position.set(
                     hx * 0.5 + a.sin() * d,
-                    5.4 + (t * 0.35).sin() * 0.35,
+                    4.4 + (t * 0.35).sin() * 0.25,
                     a.cos() * d,
                 );
                 cam.look_at([hx * 0.4, 1.6, -10.0]);

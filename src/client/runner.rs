@@ -126,6 +126,7 @@ pub fn start(el: &web_sys::Element) {
         .map(|mut renderer| {
             renderer.set_pixel_ratio(window().device_pixel_ratio().clamp(1.0, 2.0));
             renderer.tone_mapping = paquets::scene::ToneMapping::AcesFilmic;
+            renderer.tone_mapping_exposure = 1.12;
             renderer.set_clear_color(0x000000, 0.0);
             (renderer, World3D::new(0, hero_saved, View::Chase))
         });
