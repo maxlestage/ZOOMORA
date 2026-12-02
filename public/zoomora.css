@@ -5667,3 +5667,435 @@ html:not(.has-js) .v1__bar {
     display: none;
   }
 }
+
+/* =========================================================================================
+   3D and polish
+   ========================================================================================= */
+
+:root {
+  /* Clay-like volume: a light edge on top, a darker edge below, a soft drop. */
+  --shadow-sm:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -4px 0 rgba(91, 50, 160, 0.07),
+    0 10px 24px -14px rgba(91, 50, 160, 0.45),
+    0 2px 0 rgba(91, 50, 160, 0.06);
+  --shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -6px 0 rgba(91, 50, 160, 0.08),
+    0 30px 60px -30px rgba(91, 50, 160, 0.55),
+    0 12px 24px -16px rgba(255, 95, 162, 0.35);
+  --extrude: 0 1px 0 #f3d7ff, 0 2px 0 #ecc9fb, 0 3px 0 #e2b8f5, 0 4px 0 #d9a8ef,
+    0 10px 18px rgba(91, 50, 160, 0.25);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --shadow-sm:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -4px 0 rgba(0, 0, 0, 0.25),
+      0 12px 26px -14px rgba(0, 0, 0, 0.8);
+    --shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -6px 0 rgba(0, 0, 0, 0.3),
+      0 30px 60px -30px rgba(0, 0, 0, 0.9),
+      0 12px 30px -18px rgba(255, 95, 162, 0.35);
+    --extrude: 0 1px 0 #3a2470, 0 2px 0 #34205f, 0 3px 0 #2d1b54, 0 4px 0 #261747,
+      0 10px 18px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.zm-defs {
+  position: absolute;
+}
+
+/* Surfaces with depth. */
+.card,
+.bonus-card,
+.hero-card,
+.numbered__item,
+.control,
+.pill,
+.loot__item,
+.shop-card,
+.season,
+.companion,
+.v1__item,
+.timeline__step,
+.prose__block,
+.fact,
+.faq__item,
+.anim-strip__item,
+.checks li,
+.runner {
+  background-image: linear-gradient(180deg, var(--surface), var(--surface-2));
+}
+
+.title {
+  text-shadow: var(--extrude);
+}
+
+.page-head__title,
+.cta .title {
+  text-shadow: var(--extrude);
+}
+
+/* Game buttons: they sit on a thick edge and sink when pressed. */
+.btn--primary {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 6px 0 #c23a78,
+    0 18px 28px -12px rgba(255, 95, 162, 0.8);
+}
+
+.btn--ghost {
+  box-shadow:
+    inset 0 0 0 2px var(--line),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    0 6px 0 rgba(91, 50, 160, 0.18),
+    0 16px 26px -16px rgba(91, 50, 160, 0.5);
+}
+
+.btn--primary:active,
+.btn--ghost:active {
+  transform: translateY(5px) scale(0.98);
+  box-shadow: 0 1px 0 rgba(91, 50, 160, 0.3);
+}
+
+.store {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 5px 0 #000, 0 14px 22px -12px rgba(0, 0, 0, 0.6);
+}
+
+.runner__key,
+.chip,
+.picker__pick,
+.world-tab {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 4px 0 rgba(91, 50, 160, 0.18);
+}
+
+/* The big ZOOMORA: extruded letters. */
+.bouncy__l {
+  filter: drop-shadow(0 2px 0 #c23a78) drop-shadow(0 3px 0 #8c2a6b) drop-shadow(0 5px 0 var(--ink))
+    drop-shadow(0 14px 14px rgba(43, 36, 64, 0.35));
+}
+
+.stat__num {
+  text-shadow: 0 2px 0 #ffb27a, 0 4px 0 #e8743a, 0 6px 0 rgba(43, 36, 64, 0.35), 0 14px 20px rgba(43, 36, 64, 0.3);
+}
+
+/* Glossy spheres floating in the decorations. */
+.orb {
+  position: absolute;
+  width: calc(18px + (var(--i) * 4px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: calc(1% + var(--i) * 0.6%);
+  top: calc(18% + var(--i) * 11%);
+  background: radial-gradient(circle at 32% 28%, #fff 0 8%, rgba(255, 255, 255, 0.6) 14%, var(--orb, var(--pink)) 46%, color-mix(in srgb, var(--orb, var(--pink)) 60%, #2b2440) 100%);
+  box-shadow: 0 18px 28px -14px rgba(91, 50, 160, 0.45);
+  opacity: 0.9;
+  animation: orb-float calc(7s + var(--i) * 1.3s) ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.7s);
+}
+
+.orb:nth-child(odd) {
+  left: auto;
+  right: calc(1% + var(--i) * 0.6%);
+}
+
+.orb:nth-child(4n + 1) {
+  --orb: var(--sky);
+}
+
+.orb:nth-child(4n + 2) {
+  --orb: var(--sun);
+}
+
+.orb:nth-child(4n + 3) {
+  --orb: var(--mint);
+}
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -26px, 0) scale(1.08);
+  }
+}
+
+/* Emojis that turn in 3D. */
+.page-head__emoji {
+  display: inline-block;
+  filter: drop-shadow(0 10px 10px rgba(43, 36, 64, 0.3));
+  animation: emoji-pop 1s var(--spring) both, spin3d 5s ease-in-out 1s infinite;
+}
+
+@keyframes spin3d {
+  0%,
+  70%,
+  100% {
+    transform: perspective(400px) rotateY(0) translateY(0);
+  }
+  85% {
+    transform: perspective(400px) rotateY(180deg) translateY(-10px);
+  }
+}
+
+.card__emoji,
+.mode__icon,
+.platform__icon,
+.shop-card__icon {
+  filter: drop-shadow(0 6px 6px rgba(43, 36, 64, 0.25));
+}
+
+/* A phone and screens held in perspective. */
+.controls__grid,
+.screens__grid {
+  perspective: 1200px;
+}
+
+.phone {
+  transform: rotateY(-14deg) rotateX(6deg) rotateZ(1deg);
+  transform-style: preserve-3d;
+  box-shadow: 24px 30px 50px -20px rgba(27, 16, 54, 0.6), inset 0 0 0 2px #3a2f5e, inset 0 2px 0 rgba(255, 255, 255, 0.2);
+  animation: phone-sway 8s ease-in-out infinite;
+}
+
+@keyframes phone-sway {
+  0%,
+  100% {
+    transform: rotateY(-14deg) rotateX(6deg) rotateZ(1deg);
+  }
+  50% {
+    transform: rotateY(10deg) rotateX(4deg) rotateZ(-1deg) translateY(-8px);
+  }
+}
+
+.mock {
+  transform: rotateY(calc((var(--i) - 1) * -10deg)) rotateX(6deg);
+  transition: transform 0.5s var(--spring);
+}
+
+.mock:hover {
+  transform: rotateY(0) rotateX(0) translateY(-8px);
+}
+
+/* Cards that breathe in 3D on touch screens (no mouse to tilt them). */
+@media (hover: none) {
+  .world-card,
+  .hero-card,
+  .bonus-card,
+  .season {
+    animation: sway3d 7s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -0.9s);
+  }
+}
+
+@keyframes sway3d {
+  0%,
+  100% {
+    transform: perspective(900px) rotateY(-5deg) rotateX(3deg);
+  }
+  50% {
+    transform: perspective(900px) rotateY(5deg) rotateX(-2deg);
+  }
+}
+
+.world-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.35), transparent 40%, transparent 70%, rgba(255, 255, 255, 0.12));
+  pointer-events: none;
+}
+
+/* ----- The 3D worlds (WebGL) ---------------------------------------------------------- */
+
+[data-world] {
+  --sky: linear-gradient(180deg, #6ec3ff 0%, #b9a6ff 50%, #ffd6f5 100%);
+}
+
+[data-world="sugar"] {
+  --sky: linear-gradient(180deg, #ff9fd0, #ffe0f0 55%, #fff2b8);
+}
+
+[data-world="forest"] {
+  --sky: linear-gradient(180deg, #1d1150, #4b33a8 55%, #7b5cff);
+}
+
+[data-world="snow"] {
+  --sky: linear-gradient(180deg, #8fd3ff, #d8f0ff 55%, #f4fbff);
+}
+
+[data-world="tropical"] {
+  --sky: linear-gradient(180deg, #29c2ff, #8ee3ff 55%, #fff2c2);
+}
+
+[data-world="galaxy"] {
+  --sky: radial-gradient(circle at 70% 20%, #4a2a9a, transparent 50%), linear-gradient(180deg, #090522, #3b1a7a);
+}
+
+[data-world="spooky"] {
+  --sky: linear-gradient(180deg, #1b0f33, #5a2a5e 55%, #ff8a3d);
+}
+
+[data-world="aqua"] {
+  --sky: linear-gradient(180deg, #0b4f8a, #1f8fc4 55%, #35c6e8);
+}
+
+.stage3d {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease);
+}
+
+.stage3d.is-3d {
+  opacity: 1;
+  background: var(--sky);
+}
+
+.stage3d__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage:has(.stage3d.is-3d) .stage__bubble {
+  z-index: 5;
+}
+
+.explore__frame {
+  position: relative;
+  z-index: 1;
+}
+
+.stage3d--explorer {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  pointer-events: auto;
+  display: grid;
+  gap: 14px;
+  background: none !important;
+}
+
+.stage3d--explorer .stage3d__canvas {
+  aspect-ratio: 4 / 4.2;
+  height: auto;
+  border-radius: var(--radius-lg);
+  background: var(--sky);
+  box-shadow: var(--shadow);
+  transition: background 0.6s;
+}
+
+@media (min-width: 720px) {
+  .stage3d--explorer .stage3d__canvas {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.stage3d__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 960px) {
+  .stage3d__tabs {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+
+.world-tab {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: transform 0.3s var(--spring), background 0.2s;
+}
+
+.world-tab:hover {
+  transform: translateY(-3px);
+}
+
+.world-tab.is-active {
+  background: var(--text);
+  color: var(--bg);
+  transform: translateY(2px);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.25);
+}
+
+.world-tab__emoji {
+  font-size: 24px;
+}
+
+.world-tab.is-active .world-tab__emoji {
+  animation: jelly 0.6s var(--spring);
+}
+
+.world-tab__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.runner.is-3d .runner__stage {
+  background: var(--sky);
+  transition: background 0.8s;
+}
+
+.picker__canvas {
+  display: none;
+}
+
+.picker__stage.is-3d .picker__canvas {
+  position: relative;
+  display: block;
+  width: min(100%, 420px);
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+}
+
+.picker__stage.is-3d .picker__canvas:active {
+  cursor: grabbing;
+}
+
+.picker__stage.is-3d .picker__hero {
+  display: none;
+}
+
+.picker__stage.is-3d::after {
+  content: "↻";
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 800;
+  animation: spin 4s linear infinite;
+}

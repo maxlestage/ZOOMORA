@@ -121,6 +121,7 @@ pub fn hero_svg(hero: &Hero) -> String {
             r##"<g class="h-foot h-foot--l"><ellipse cx="76" cy="190" rx="17" ry="11" fill="{feet}"/></g>"##,
             r##"<g class="h-foot h-foot--r"><ellipse cx="124" cy="190" rx="17" ry="11" fill="{feet}"/></g>"##,
             r##"{body_shape}"##,
+            r##"<ellipse class="h-shade" cx="100" cy="150" rx="64" ry="44" fill="url(#zm-shade)"/><ellipse class="h-shine" cx="74" cy="92" rx="34" ry="24" fill="url(#zm-shine)"/>"##,
             r##"<g class="h-arm h-arm--l"><ellipse cx="38" cy="140" rx="12" ry="19" fill="{limbs}"/></g>"##,
             r##"<g class="h-arm h-arm--r"><ellipse cx="162" cy="140" rx="12" ry="19" fill="{limbs}"/></g>"##,
             r##"<g class="h-face">{eyes}{cheeks}{mouth}{front}</g>"##,
@@ -145,6 +146,12 @@ fn default_eyes() -> String {
     format!(
         r##"<g class="h-eye"><ellipse cx="78" cy="114" rx="11" ry="14" fill="{INK}"/><circle cx="82" cy="108" r="4.5" fill="#fff"/><ellipse cx="122" cy="114" rx="11" ry="14" fill="{INK}"/><circle cx="126" cy="108" r="4.5" fill="#fff"/></g>"##
     )
+}
+
+/// The gradients that give every hero its rounded, clay-like volume (a highlight and a
+/// shade), written once per page and shared by all the hero drawings.
+pub fn shading_defs() -> &'static str {
+    r##"<svg class="zm-defs" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="zm-shine" cx=".45" cy=".4" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".55" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="zm-shade" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#2b2440" stop-opacity=".28"/><stop offset=".6" stop-color="#2b2440" stop-opacity=".08"/><stop offset="1" stop-color="#2b2440" stop-opacity="0"/></radialGradient></defs></svg>"##
 }
 
 /// A darker shade of a `#rrggbb` color.

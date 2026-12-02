@@ -28,6 +28,10 @@ Le site de présentation de ZOOMORA, le jeu de course infini aux héros adorable
   (neige, bulles, lucioles, néons, météores, chauves-souris…), un titre qui rebondit, des
   apparitions au défilement, des compteurs, de la parallaxe, des cartes qui s'inclinent,
   des étincelles à chaque toucher, une poursuite de boss, un footer qui court…
+- **De la vraie 3D** avec le moteur `paquets::scene` (WebGL 2), écrite en Rust : un diorama
+  où un héros joue tout seul en tête de page, un explorateur des 8 mondes en 3D (ville,
+  bonbons, forêt, neige, plage, galaxie, Halloween, sous-marin), et un podium où l'on fait
+  tourner son héros du doigt. Repli automatique en 2D si le navigateur n'a pas WebGL 2.
 - **Une démo jouable** : un mini ZOOMORA en 2D sur un canvas, logique et rendu en Rust
   compilés en WebAssembly. Glisser sur l'écran, flèches du clavier ou boutons tactiles.
 - **PWA** : installable sur l'écran d'accueil, fonctionne hors ligne (manifeste par langue,
@@ -43,6 +47,8 @@ Le site de présentation de ZOOMORA, le jeu de course infini aux héros adorable
 | `src/content.rs` | Tous les textes, en trois langues |
 | `src/art.rs` | Les héros et le logo, dessinés en SVG |
 | `src/game.rs` | La logique de la démo jouable (testée) |
+| `src/client/world3d.rs` | La 3D : héros en volume, mondes, caméra |
+| `src/client/stage.rs` | Le diorama, l'explorateur (pilote automatique) et le podium |
 | `src/islands.rs` | Les îlots interactifs : la démo, le vestiaire des héros, l'installation |
 | `src/client/` | Le code du navigateur (WebAssembly) : animations, démo sur canvas, PWA |
 | `src/server/` | Le serveur Paquets, les pages et l'export statique |
