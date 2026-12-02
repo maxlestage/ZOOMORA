@@ -526,6 +526,95 @@ pub fn track_chunk(
                 );
             }
         }
+        // Murals on the inner face of the wall, cables on top.
+        let face = s * (lane * 1.5 + 0.25 - 0.26);
+        for m in 0..3u32 {
+            let r = rnd(seed * 41 + m * 7 + if s > 0.0 { 3 } else { 0 });
+            if r < 0.35 {
+                continue;
+            }
+            let z = -2.5 - m as f32 * 5.0 - r;
+            let c1 = theme.palette[((r * 9.0) as usize) % 4];
+            let c2 = theme.palette[((r * 13.0) as usize + 1) % 4];
+            let paint = MeshStandardMaterial::new()
+                .color(c1)
+                .emissive(dim(c1, 0.25))
+                .roughness(0.6);
+            k.add(
+                &paint,
+                Sh::Cube,
+                [face, 0.38, z],
+                [0.02, 0.5, 2.2],
+                [0.0; 3],
+                false,
+            );
+            k.add(
+                &mat(c2, 0.5),
+                Sh::Low,
+                [face - s * 0.01, 0.42, z - 0.4],
+                [0.02, 0.18, 0.4],
+                [0.0; 3],
+                false,
+            );
+            k.add(
+                &mat(0xffffff, 0.5),
+                Sh::Low,
+                [face - s * 0.015, 0.36, z + 0.5],
+                [0.02, 0.12, 0.3],
+                [0.0; 3],
+                false,
+            );
+        }
+        k.add(
+            &mat(0x3a3450, 0.6),
+            Sh::Cube,
+            [s * (lane * 1.5 + 0.42), 0.8, half],
+            [0.12, 0.08, CHUNK],
+            [0.0; 3],
+            false,
+        );
+        k.add(
+            &mat(0xff8a3d, 0.6),
+            Sh::Cyl,
+            [s * (lane * 1.5 + 0.12), 0.79, half],
+            [0.04, CHUNK, 0.04],
+            [FRAC_PI_2, 0.0, 0.0],
+            false,
+        );
+        // A signal with red and green lights.
+        let sx = s * (lane * 1.5 + 0.25);
+        k.add(
+            &dark,
+            Sh::Cyl,
+            [sx, 1.4, -14.0],
+            [0.05, 1.4, 0.05],
+            [0.0; 3],
+            false,
+        );
+        k.add(
+            &dark,
+            Sh::Cube,
+            [sx, 2.2, -14.0],
+            [0.22, 0.6, 0.18],
+            [0.0; 3],
+            false,
+        );
+        k.add(
+            &lamp(0xff3d5a),
+            Sh::Low,
+            [sx, 2.38, -13.9],
+            [0.06; 3],
+            [0.0; 3],
+            false,
+        );
+        k.add(
+            &lamp(0x4fe08a),
+            Sh::Low,
+            [sx, 2.08, -13.9],
+            [0.06; 3],
+            [0.0; 3],
+            false,
+        );
         // Bushes and flowers on the path.
         for i in 0..4 {
             let r = rnd(seed * 17 + i + if s > 0.0 { 50 } else { 0 });
@@ -553,6 +642,81 @@ pub fn track_chunk(
                 Sh::Low,
                 [bx, 0.72, bz + 0.1],
                 [0.09; 3],
+                [0.0; 3],
+                false,
+            );
+        }
+    }
+    // The overhead line: a portal over the three tracks, wires along each one.
+    let steel = metal(0x8a8f9c, 0.4);
+    let wire = metal(0x3a3450, 0.5);
+    let edge = lane * 1.5 + 0.25;
+    for x in [-edge, edge] {
+        k.add(
+            &steel,
+            Sh::Cube,
+            [x, 3.0, -8.0],
+            [0.18, 6.0, 0.18],
+            [0.0; 3],
+            true,
+        );
+        k.add(
+            &steel,
+            Sh::Cube,
+            [x, 0.9, -8.0],
+            [0.34, 0.2, 0.34],
+            [0.0; 3],
+            false,
+        );
+    }
+    k.add(
+        &steel,
+        Sh::Cube,
+        [0.0, 5.9, -8.0],
+        [edge * 2.0 + 0.3, 0.18, 0.18],
+        [0.0; 3],
+        true,
+    );
+    k.add(
+        &steel,
+        Sh::Cube,
+        [0.0, 5.6, -8.0],
+        [edge * 2.0, 0.06, 0.06],
+        [0.0; 3],
+        false,
+    );
+    for l in [-1.0_f32, 0.0, 1.0] {
+        let x = l * lane;
+        k.add(
+            &wire,
+            Sh::Cube,
+            [x, 5.35, -8.0],
+            [0.04, 0.5, 0.04],
+            [0.0; 3],
+            false,
+        );
+        k.add(
+            &wire,
+            Sh::Cube,
+            [x, 5.1, half],
+            [0.03, 0.03, CHUNK],
+            [0.0; 3],
+            false,
+        );
+        k.add(
+            &wire,
+            Sh::Cube,
+            [x, 5.55, half],
+            [0.02, 0.02, CHUNK],
+            [0.0; 3],
+            false,
+        );
+        for z in [-3.0, -13.0] {
+            k.add(
+                &wire,
+                Sh::Cube,
+                [x, 5.33, z],
+                [0.02, 0.45, 0.02],
                 [0.0; 3],
                 false,
             );
@@ -616,6 +780,7 @@ pub fn prop(scene: &mut Scene, shapes: &Shapes, theme: &Theme, seed: u32, side: 
         }
         Prop::Coral => reef(&mut k, theme, seed),
     }
+    extras(&mut k, theme, seed, f);
     let _ = pick;
     k.finish(scene, None)
 }
@@ -713,6 +878,108 @@ fn building(k: &mut Kit, theme: &Theme, seed: u32, f: f32) {
             );
         }
     }
+    // A fire escape on the front: landings, stairs, railings.
+    if r(20) > 0.35 {
+        let fe = mat(0x2b2440, 0.5);
+        let x0 = (r(21) - 0.5) * (w - 1.6);
+        for fl in 0..floors {
+            let y = 1.9 + fl as f32 * fh;
+            k.bd(&fe, [x0, y, d / 2.0 + 0.45], [1.2, 0.05, 0.8]);
+            k.bd(&fe, [x0, y + 0.45, d / 2.0 + 0.84], [1.2, 0.04, 0.03]);
+            for dx in [-0.6, 0.6] {
+                k.bd(&fe, [x0 + dx, y + 0.22, d / 2.0 + 0.84], [0.03, 0.45, 0.03]);
+            }
+            if fl + 1 < floors {
+                k.add(
+                    &fe,
+                    Sh::Cube,
+                    [x0, y + fh / 2.0, d / 2.0 + 0.45],
+                    [0.08, 0.04, fh * 1.25],
+                    [-0.85, 0.0, 0.0],
+                    false,
+                );
+            }
+        }
+    }
+    // A neon sign on the corner.
+    if r(22) > 0.4 {
+        let neon = lamp(theme.palette[(r(23) * 4.0) as usize % 4]);
+        let x = f * (w / 2.0 + 0.25);
+        k.bd(
+            &mat(0x2b2440, 0.5),
+            [x, 2.4 + fh, d / 2.0 - 0.3],
+            [0.4, fh * 1.6, 0.12],
+        );
+        for i in 0..4 {
+            k.bd(
+                &neon,
+                [x + f * 0.21, 1.9 + fh + i as f32 * fh * 0.38, d / 2.0 - 0.3],
+                [0.03, fh * 0.26, 0.08],
+            );
+        }
+    }
+    // A billboard on the roof.
+    if r(24) > 0.55 {
+        let c = theme.palette[(r(25) * 4.0) as usize % 4];
+        let frame = mat(0x3a3450, 0.5);
+        for dz in [-0.9, 0.9] {
+            k.bd(&frame, [0.0, h + 0.8, dz], [0.08, 1.6, 0.08]);
+        }
+        k.bx(&frame, [0.0, h + 2.0, 0.0], [0.16, 1.5, 2.8]);
+        k.bd(&lamp(c), [f * 0.09, h + 2.0, 0.0], [0.02, 1.3, 2.6]);
+        k.bd(&lamp(0xffffff), [f * 0.1, h + 2.1, -0.5], [0.02, 0.5, 0.5]);
+        k.bd(&lamp(0x2b2440), [f * 0.1, h + 1.7, 0.4], [0.02, 0.18, 1.2]);
+        for dz in [-1.0, 0.0, 1.0] {
+            k.bd(&lamp(0xfff1b0), [f * 0.4, h + 2.85, dz], [0.12, 0.06, 0.12]);
+        }
+    }
+    // The street in front: a tree in its planter, a bench, a parked car.
+    let sx = f * (w / 2.0 + 1.3);
+    k.add(
+        &mat(0x8a8699, 0.8),
+        Sh::Cyl,
+        [sx, 0.25, -d * 0.3],
+        [0.35, 0.5, 0.35],
+        [0.0; 3],
+        true,
+    );
+    k.add(
+        &mat(0x5a3a22, 0.9),
+        Sh::Cyl,
+        [sx, 1.0, -d * 0.3],
+        [0.07, 1.2, 0.07],
+        [0.0; 3],
+        false,
+    );
+    k.add(
+        &mat(0x3fae6a, 0.85),
+        Sh::Sphere,
+        [sx, 1.8, -d * 0.3],
+        [0.62, 0.55, 0.62],
+        [0.0; 3],
+        true,
+    );
+    k.add(
+        &mat(0x2f8f5a, 0.85),
+        Sh::Sphere,
+        [sx + 0.2, 2.05, -d * 0.3 + 0.2],
+        [0.38; 3],
+        [0.0; 3],
+        true,
+    );
+    k.bd(&mat(0x8b5a2b, 0.7), [sx, 0.42, d * 0.1], [0.4, 0.06, 1.2]);
+    k.bd(
+        &mat(0x8b5a2b, 0.7),
+        [sx - f * 0.18, 0.62, d * 0.1],
+        [0.05, 0.35, 1.2],
+    );
+    if r(26) > 0.3 {
+        car(
+            k,
+            [f * (w / 2.0 + 2.6), 0.0, (r(27) - 0.5) * d],
+            theme.palette[(r(28) * 4.0) as usize % 4],
+        );
+    }
     // The roof: parapet, air conditioners, a water tower or an antenna.
     k.bd(&roof, [0.0, h + 0.2, 0.0], [w * 0.9, 0.08, d * 0.9]);
     for i in 0..2 {
@@ -771,6 +1038,399 @@ fn building(k: &mut Kit, theme: &Theme, seed: u32, f: f32) {
             [0.0; 3],
             false,
         );
+    }
+}
+
+/// A little car, along `z`.
+pub fn car(k: &mut Kit, at: [f32; 3], color: u32) {
+    let [x, y, z] = at;
+    let paint = MeshStandardMaterial::new()
+        .color(color)
+        .roughness(0.25)
+        .metalness(0.4);
+    let glass = MeshStandardMaterial::new()
+        .color(0x1d2a4a)
+        .roughness(0.08)
+        .metalness(0.7);
+    let tyre = mat(0x22202c, 0.8);
+    let chrome = metal(0xd9dde6, 0.25);
+    k.bx(&paint, [x, y + 0.5, z], [1.5, 0.55, 3.2]);
+    k.bx(&paint, [x, y + 0.98, z - 0.15], [1.3, 0.48, 1.7]);
+    k.bd(&glass, [x, y + 1.0, z + 0.72], [1.2, 0.4, 0.04]);
+    k.bd(&glass, [x, y + 1.0, z - 1.02], [1.2, 0.4, 0.04]);
+    for s in [-1.0_f32, 1.0] {
+        k.bd(&glass, [x + s * 0.66, y + 1.0, z - 0.15], [0.02, 0.36, 1.5]);
+        for dz in [-1.05, 1.05] {
+            k.add(
+                &tyre,
+                Sh::Cyl,
+                [x + s * 0.72, y + 0.3, z + dz],
+                [0.3, 0.2, 0.3],
+                [0.0, 0.0, FRAC_PI_2],
+                false,
+            );
+            k.add(
+                &chrome,
+                Sh::Cyl,
+                [x + s * 0.83, y + 0.3, z + dz],
+                [0.14, 0.02, 0.14],
+                [0.0, 0.0, FRAC_PI_2],
+                false,
+            );
+        }
+        k.bd(
+            &lamp(0xfff1b0),
+            [x + s * 0.5, y + 0.55, z + 1.61],
+            [0.25, 0.12, 0.02],
+        );
+        k.bd(
+            &lamp(0xff3d5a),
+            [x + s * 0.55, y + 0.6, z - 1.61],
+            [0.2, 0.1, 0.02],
+        );
+    }
+    k.bd(&chrome, [x, y + 0.3, z + 1.62], [1.4, 0.12, 0.06]);
+}
+
+/// The little things that make each world feel lived in, at the feet of a prop.
+fn extras(k: &mut Kit, theme: &Theme, seed: u32, f: f32) {
+    let r = |n: u32| rnd(seed * 53 + n);
+    let near = f * 2.6;
+    match theme.prop {
+        Prop::Buildings => {}
+        Prop::Candy => {
+            for i in 0..6 {
+                let c = theme.palette[i as usize % 4];
+                k.add(
+                    &MeshStandardMaterial::new().color(c).roughness(0.15),
+                    Sh::Sphere,
+                    [near + (r(i) - 0.5) * 1.6, 0.18, (r(i + 9) - 0.5) * 3.0],
+                    [0.22, 0.2, 0.22],
+                    [0.0; 3],
+                    true,
+                );
+            }
+            for i in 0..5 {
+                let z = -2.0 + i as f32;
+                k.add(
+                    &mat(if i % 2 == 0 { 0xff4f6a } else { 0xffffff }, 0.3),
+                    Sh::Cyl,
+                    [near + f * 0.9, 0.35, z],
+                    [0.05, 0.7, 0.05],
+                    [0.0; 3],
+                    false,
+                );
+            }
+            k.add(
+                &mat(0xff4f6a, 0.3),
+                Sh::Cube,
+                [near + f * 0.9, 0.62, 0.0],
+                [0.04, 0.06, 4.0],
+                [0.0; 3],
+                false,
+            );
+        }
+        Prop::Forest => {
+            let stone = mat(0x7d8a8e, 0.9);
+            k.add(
+                &stone,
+                Sh::Low,
+                [near, 0.25, -1.0],
+                [0.6, 0.4, 0.5],
+                [0.0, r(1), 0.0],
+                true,
+            );
+            k.add(
+                &stone,
+                Sh::Low,
+                [near + 0.4, 0.18, -0.4],
+                [0.35, 0.25, 0.3],
+                [0.0; 3],
+                true,
+            );
+            k.add(
+                &mat(0x6b4a2b, 0.9),
+                Sh::Cyl,
+                [near - f * 0.6, 0.25, 1.2],
+                [0.25, 2.2, 0.25],
+                [FRAC_PI_2, r(2), 0.0],
+                true,
+            );
+            k.add(
+                &mat(0x3fae6a, 0.8),
+                Sh::Low,
+                [near - f * 0.6, 0.48, 1.0],
+                [0.3, 0.08, 0.6],
+                [0.0; 3],
+                false,
+            );
+            for i in 0..4 {
+                k.add(
+                    &lamp(0xff8fc0),
+                    Sh::Low,
+                    [near + (r(i + 3) - 0.5) * 2.0, 0.12, (r(i + 7) - 0.5) * 3.0],
+                    [0.07; 3],
+                    [0.0; 3],
+                    false,
+                );
+            }
+        }
+        Prop::Snow => {
+            if r(1) > 0.5 {
+                let ice = MeshStandardMaterial::new().color(0xf4fbff).roughness(0.3);
+                k.add(
+                    &ice,
+                    Sh::Sphere,
+                    [near, 0.0, 0.0],
+                    [1.0, 0.85, 1.0],
+                    [0.0; 3],
+                    true,
+                );
+                k.add(
+                    &ice,
+                    Sh::Cyl,
+                    [near + f * 0.85, 0.32, 0.0],
+                    [0.4, 0.7, 0.4],
+                    [0.0, 0.0, FRAC_PI_2],
+                    true,
+                );
+                k.add(
+                    &mat(0x2b4a6b, 0.5),
+                    Sh::Cyl,
+                    [near + f * 1.2, 0.3, 0.0],
+                    [0.28, 0.02, 0.28],
+                    [0.0, 0.0, FRAC_PI_2],
+                    false,
+                );
+            }
+            k.bd(
+                &mat(0xe63946, 0.5),
+                [near - f * 0.8, 0.2, 1.3],
+                [0.6, 0.08, 1.2],
+            );
+            for dx in [-0.25, 0.25] {
+                k.bd(
+                    &metal(0xd9dde6, 0.3),
+                    [near - f * 0.8 + dx, 0.08, 1.3],
+                    [0.04, 0.04, 1.4],
+                );
+            }
+        }
+        Prop::Palms => {
+            if r(1) > 0.4 {
+                let hull = mat(0xffffff, 0.4);
+                k.add(
+                    &hull,
+                    Sh::Cube,
+                    [near, 0.3, 0.0],
+                    [1.0, 0.4, 2.4],
+                    [0.0; 3],
+                    true,
+                );
+                k.add(
+                    &mat(0x29c2ff, 0.4),
+                    Sh::Cube,
+                    [near, 0.12, 0.0],
+                    [1.04, 0.12, 2.44],
+                    [0.0; 3],
+                    false,
+                );
+                k.add(
+                    &mat(0x8b5a2b, 0.8),
+                    Sh::Cyl,
+                    [near, 1.4, 0.0],
+                    [0.04, 2.0, 0.04],
+                    [0.0; 3],
+                    false,
+                );
+                k.add(
+                    &mat(0xff5fa2, 0.6),
+                    Sh::Cone,
+                    [near, 1.6, 0.25],
+                    [0.04, 1.4, 0.6],
+                    [0.0, FRAC_PI_2, 0.0],
+                    true,
+                );
+            }
+            k.add(
+                &mat(0xff6b3d, 0.5),
+                Sh::Sphere,
+                [near - f * 0.7, 0.1, 1.4],
+                [0.2, 0.1, 0.16],
+                [0.0; 3],
+                false,
+            );
+            for dx in [-0.18, 0.18] {
+                k.add(
+                    &mat(0xff6b3d, 0.5),
+                    Sh::Sphere,
+                    [near - f * 0.7 + dx, 0.14, 1.55],
+                    [0.07; 3],
+                    [0.0; 3],
+                    false,
+                );
+            }
+        }
+        Prop::Space => {
+            let rock = mat(0x6b5a8e, 0.9);
+            for i in 0..3 {
+                let s = 0.3 + r(i) * 0.5;
+                k.add(
+                    &rock,
+                    Sh::Low,
+                    [
+                        near + (r(i + 4) - 0.5) * 2.0,
+                        3.0 + r(i + 8) * 3.0,
+                        (r(i + 12) - 0.5) * 4.0,
+                    ],
+                    [s, s * 0.8, s],
+                    [r(i), r(i + 1), 0.0],
+                    true,
+                );
+            }
+            if r(20) > 0.5 {
+                let y = 5.0 + r(21) * 2.0;
+                k.add(
+                    &metal(0xcfd6ff, 0.25),
+                    Sh::Sphere,
+                    [near, y, 0.0],
+                    [1.0, 0.25, 1.0],
+                    [0.0; 3],
+                    true,
+                );
+                k.add(
+                    &MeshStandardMaterial::new()
+                        .color(0x6ef0ff)
+                        .emissive(0x2a8fb5)
+                        .opacity(0.7)
+                        .transparent(true),
+                    Sh::Sphere,
+                    [near, y + 0.2, 0.0],
+                    [0.45, 0.35, 0.45],
+                    [0.0; 3],
+                    false,
+                );
+                for i in 0..6 {
+                    let a = i as f32 / 6.0 * TAU;
+                    k.add(
+                        &lamp(theme.palette[i as usize % 4]),
+                        Sh::Low,
+                        [near + a.cos() * 0.85, y - 0.05, a.sin() * 0.85],
+                        [0.07; 3],
+                        [0.0; 3],
+                        false,
+                    );
+                }
+            }
+        }
+        Prop::Spooky => {
+            let ghost = MeshStandardMaterial::new()
+                .color(0xf4f0ff)
+                .emissive(0x4a3b6b)
+                .opacity(0.8)
+                .transparent(true);
+            let y = 1.6 + r(1);
+            k.add(
+                &ghost,
+                Sh::Sphere,
+                [near, y, 0.0],
+                [0.45, 0.6, 0.45],
+                [0.0; 3],
+                false,
+            );
+            k.add(
+                &ghost,
+                Sh::Cone,
+                [near, y - 0.6, 0.0],
+                [0.45, 0.6, 0.45],
+                [PI, 0.0, 0.0],
+                false,
+            );
+            for dz in [-0.13, 0.13] {
+                k.add(
+                    &mat(0x1b1036, 0.4),
+                    Sh::Low,
+                    [near + f * 0.4, y + 0.1, dz],
+                    [0.06, 0.1, 0.06],
+                    [0.0; 3],
+                    false,
+                );
+            }
+            let post = mat(0x2b1f3f, 0.6);
+            k.add(
+                &post,
+                Sh::Cyl,
+                [near - f * 0.8, 0.8, 1.5],
+                [0.05, 1.6, 0.05],
+                [0.0; 3],
+                false,
+            );
+            k.add(
+                &lamp(0xffb04a),
+                Sh::Cube,
+                [near - f * 0.8, 1.7, 1.5],
+                [0.22, 0.3, 0.22],
+                [0.0; 3],
+                false,
+            );
+            k.add(
+                &post,
+                Sh::Cone,
+                [near - f * 0.8, 1.95, 1.5],
+                [0.2, 0.2, 0.2],
+                [0.0; 3],
+                false,
+            );
+        }
+        Prop::Coral => {
+            let wood = mat(0x8b5a2b, 0.7);
+            let gold = metal(0xffc93d, 0.25);
+            k.bx(&wood, [near, 0.3, 0.0], [0.9, 0.6, 0.6]);
+            k.add(
+                &wood,
+                Sh::Cyl,
+                [near, 0.6, 0.0],
+                [0.3, 0.9, 0.3],
+                [0.0, 0.0, FRAC_PI_2],
+                true,
+            );
+            k.bd(&gold, [near, 0.45, 0.31], [0.12, 0.18, 0.04]);
+            for i in 0..4 {
+                k.add(
+                    &lamp(0xffd23f),
+                    Sh::Low,
+                    [near + (r(i) - 0.5) * 0.6, 0.62, (r(i + 4) - 0.5) * 0.3],
+                    [0.08; 3],
+                    [0.0; 3],
+                    false,
+                );
+            }
+            let jelly = MeshStandardMaterial::new()
+                .color(0xff9fd0)
+                .emissive(0x7a2a5a)
+                .opacity(0.75)
+                .transparent(true);
+            let y = 2.5 + r(9) * 2.0;
+            k.add(
+                &jelly,
+                Sh::Sphere,
+                [near - f, y, 1.0],
+                [0.4, 0.3, 0.4],
+                [0.0; 3],
+                false,
+            );
+            for i in 0..4 {
+                let a = i as f32 * 1.57;
+                k.add(
+                    &jelly,
+                    Sh::Cyl,
+                    [near - f + a.cos() * 0.2, y - 0.45, 1.0 + a.sin() * 0.2],
+                    [0.02, 0.7, 0.02],
+                    [0.0; 3],
+                    false,
+                );
+            }
+        }
     }
 }
 

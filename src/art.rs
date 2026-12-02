@@ -109,6 +109,45 @@ pub fn hero_svg(hero: &Hero) -> String {
     } else {
         r##"<ellipse class="h-cheek" cx="58" cy="136" rx="10" ry="6" fill="#ff7aa2" opacity=".55"/><ellipse class="h-cheek" cx="142" cy="136" rx="10" ry="6" fill="#ff7aa2" opacity=".55"/>"##.to_owned()
     };
+    // Each hero's accessory, and a little fur.
+    let fur = darker(body);
+    let accessory = match hero.species {
+        Species::Fox => format!(
+            r##"<path d="M38 96 Q100 70 162 96" stroke="#6b3a1e" stroke-width="7" fill="none"/><g class="h-goggles"><circle cx="82" cy="80" r="12" fill="#b8742a" stroke="{INK}" stroke-width="2.5"/><circle cx="118" cy="80" r="12" fill="#b8742a" stroke="{INK}" stroke-width="2.5"/><circle cx="82" cy="80" r="8" fill="url(#zm-glass)"/><circle cx="118" cy="80" r="8" fill="url(#zm-glass)"/><circle cx="79" cy="77" r="2.5" fill="#fff"/><circle cx="115" cy="77" r="2.5" fill="#fff"/><rect x="94" y="77" width="12" height="5" rx="2" fill="#6b3a1e"/></g>"##
+        ),
+        Species::Rabbit => format!(
+            r##"<g class="h-bow"><path d="M118 70 L98 58 L100 80 Z M118 70 L138 58 L136 80 Z" fill="#ff5fa2" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="118" cy="70" r="6" fill="#ff8fc0" stroke="{INK}" stroke-width="2.5"/><path d="M104 64 L108 72 M132 64 L128 72" stroke="#fff" stroke-width="2" opacity=".6"/></g>"##
+        ),
+        Species::Panda => format!(
+            r##"<path d="M100 166 L84 157 L84 175 Z M100 166 L116 157 L116 175 Z" fill="#4a8fff" stroke="{INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="166" r="5" fill="#2d6fe0" stroke="{INK}" stroke-width="2"/><circle cx="90" cy="162" r="1.6" fill="#fff"/><circle cx="110" cy="170" r="1.6" fill="#fff"/>"##
+        ),
+        Species::Monster => format!(
+            r##"<path d="M68 72 Q100 36 132 72 Z" fill="#ff5fa2" stroke="{INK}" stroke-width="2.5"/><path d="M84 66 Q100 44 116 66" stroke="#ffd23f" stroke-width="6" fill="none"/><path d="M62 72 L138 72" stroke="{INK}" stroke-width="5" stroke-linecap="round"/><rect x="98" y="40" width="4" height="12" fill="{INK}"/><g class="h-propeller" style="transform-origin:100px 40px"><ellipse cx="88" cy="40" rx="12" ry="3.5" fill="#6ec3ff" stroke="{INK}" stroke-width="2"/><ellipse cx="112" cy="40" rx="12" ry="3.5" fill="#4fd8b0" stroke="{INK}" stroke-width="2"/></g>"##
+        ),
+        Species::Cat => format!(
+            r##"<g class="h-hat"><ellipse cx="100" cy="74" rx="52" ry="10" fill="#c9a26b" stroke="{INK}" stroke-width="2.5"/><path d="M70 74 Q72 44 100 42 Q128 44 130 74 Z" fill="#d9b47a" stroke="{INK}" stroke-width="2.5"/><path d="M71 66 Q100 70 129 66 L130 74 Q100 78 70 74 Z" fill="#e63946"/><path d="M84 52 Q92 47 100 48" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></g>"##
+        ),
+        Species::Night => format!(
+            r##"<path d="M100 164 m-7 0 a8 8 0 1 0 12 -7 a6 6 0 1 1 -12 7 Z" fill="#ffe66d" stroke="{INK}" stroke-width="2"/><path d="M80 152 Q100 160 120 152" stroke="#ffe66d" stroke-width="2" fill="none"/>"##
+        ),
+        Species::Robot => format!(
+            r##"<circle cx="44" cy="80" r="4" fill="#cfd6ff" stroke="{INK}" stroke-width="2"/><circle cx="156" cy="80" r="4" fill="#cfd6ff" stroke="{INK}" stroke-width="2"/><circle cx="44" cy="176" r="4" fill="#cfd6ff" stroke="{INK}" stroke-width="2"/><circle cx="156" cy="176" r="4" fill="#cfd6ff" stroke="{INK}" stroke-width="2"/><path d="M42 120 L52 120 M42 128 L52 128 M42 136 L52 136 M148 120 L158 120 M148 128 L158 128 M148 136 L158 136" stroke="{INK}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>"##
+        ),
+        Species::Magic => format!(
+            r##"<g class="h-wand"><path d="M168 156 L186 108" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/><path d="M186 108 l4 -10 4 10 10 1 -8 6 3 10 -9 -6 -9 6 3 -10 -8 -6 Z" transform="translate(-4 -4)" fill="#ffd23f" stroke="{INK}" stroke-width="2"/><circle cx="196" cy="96" r="3" fill="#fff"/><circle cx="176" cy="96" r="2" fill="#fff"/></g>"##
+        ),
+    };
+    let fur_marks = match hero.species {
+        Species::Fox | Species::Cat | Species::Rabbit | Species::Panda => format!(
+            r##"<path d="M40 118 l6 4 -2 -7 7 3 -1 -6" stroke="{fur}" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M160 118 l-6 4 2 -7 -7 3 1 -6" stroke="{fur}" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>"##
+        ),
+        _ => String::new(),
+    };
+    if hero.species == Species::Night {
+        back.insert_str(0, r##"<g class="h-cape"><path d="M60 110 Q20 170 44 200 Q72 186 100 198 Q128 186 156 200 Q180 170 140 110 Z" fill="#3b2a8c"/><path d="M60 110 Q40 160 56 192" stroke="#8f82ff" stroke-width="3" fill="none" opacity=".6"/></g>"##);
+    }
+    front.push_str(&fur_marks);
+    front.push_str(&accessory);
     let tuft = match hero.species {
         Species::Fox | Species::Cat | Species::Monster | Species::Magic => format!(
             r##"<path class="h-tuft" d="M88 70 Q92 52 100 62 Q104 48 112 64 Q118 58 116 72 Z" fill="url(#zm-b-{id})" stroke="{outline}" stroke-width="3" stroke-linejoin="round"/>"##

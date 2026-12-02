@@ -6339,3 +6339,84 @@ html:not(.has-js) .v1__bar {
 [data-anim="run"] .h-tuft {
   animation: ear-run 0.36s ease-in-out infinite;
 }
+
+.w-bird {
+  animation: w-bird 14s linear infinite;
+  animation-delay: calc(var(--i) * -0.6s);
+}
+
+@keyframes w-bird {
+  0% {
+    transform: translate(-80px, 6px);
+  }
+  50% {
+    transform: translate(130px, -8px);
+  }
+  100% {
+    transform: translate(340px, 4px);
+  }
+}
+
+.w-ufo,
+.w-ghost,
+.w-jelly {
+  animation: w-bob 3.6s ease-in-out infinite;
+}
+
+.w-ghost {
+  animation: w-ghost 6s ease-in-out infinite;
+}
+
+@keyframes w-ghost {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(-30px, -10px);
+    opacity: 0.45;
+  }
+}
+
+.w-crab {
+  animation: w-crab 4s ease-in-out infinite;
+}
+
+@keyframes w-crab {
+  50% {
+    translate: -18px 0;
+  }
+}
+
+.h-propeller {
+  transform-box: view-box;
+  animation: spin 0.6s linear infinite;
+}
+
+.h-cape {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+[data-anim="run"] .h-cape {
+  animation: cape 0.36s ease-in-out infinite;
+}
+
+@keyframes cape {
+  50% {
+    transform: skewX(6deg) scaleY(1.04);
+  }
+}
+
+.h-wand {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+  animation: wand 1.6s ease-in-out infinite;
+}
+
+@keyframes wand {
+  50% {
+    transform: rotate(-10deg);
+  }
+}
