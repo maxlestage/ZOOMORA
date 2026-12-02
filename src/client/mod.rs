@@ -15,7 +15,7 @@ use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen(start)]
 pub fn start() {
-    // Links of a site published under a sub-path (GitHub Pages: `/ZOOMI`).
+    // Links of a site published under a sub-path (GitHub Pages: `/ZOOMORA`).
     let base = document()
         .query_selector("[data-base]")
         .ok()

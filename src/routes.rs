@@ -4,10 +4,10 @@ use std::sync::RwLock;
 
 use crate::i18n::{Lang, Tx};
 
-/// The path the site is published under (`""` on Heroku, `/ZOOMI` on GitHub Pages).
+/// The path the site is published under (`""` on Heroku, `/ZOOMORA` on GitHub Pages).
 static BASE: RwLock<String> = RwLock::new(String::new());
 
-/// Sets the base path (`""` or `/ZOOMI`).
+/// Sets the base path (`""` or `/ZOOMORA`).
 pub fn set_base(base: &str) {
     let base = base.trim().trim_end_matches('/');
     let base = if base.is_empty() || base.starts_with('/') {

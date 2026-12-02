@@ -4,7 +4,7 @@ use crate::i18n::Tx;
 
 pub const NAME: &str = "ZOOMORA";
 pub const TAGLINE: &str = "Run fast. Explore more. Be ZOOMORA.";
-pub const REPO: &str = "https://github.com/maxlestage/ZOOMI";
+pub const REPO: &str = "https://github.com/maxlestage/ZOOMORA";
 pub const BRAND: &str = "#ff5fa2";
 pub const NIGHT: &str = "#1b1036";
 

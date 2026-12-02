@@ -11,7 +11,7 @@ Le site de présentation de ZOOMORA, le jeu de course infini aux héros adorable
 
 **Français** · [English](#english) · [Español](#español)
 
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/maxlestage/ZOOMI)
+[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/maxlestage/ZOOMORA)
 
 </div>
 
@@ -65,7 +65,7 @@ Tout se fait depuis le navigateur du téléphone, sans ordinateur.
 
 1. GitHub → ce dépôt → **Settings → Pages** → *Source* : **GitHub Actions**.
 2. Chaque push sur `master` lance [`pages.yml`](.github/workflows/pages.yml), qui compile le
-   site et le publie sur `https://maxlestage.github.io/ZOOMI/`.
+   site et le publie sur `https://maxlestage.github.io/ZOOMORA/`.
 3. Pour relancer à la main : **Actions → GitHub Pages → Run workflow**.
 
 ### Heroku (buildpack `emk/rust`)
