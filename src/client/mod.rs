@@ -3,6 +3,8 @@
 pub mod motion;
 pub mod pwa;
 pub mod runner;
+pub mod stage;
+pub mod world3d;
 
 use std::cell::RefCell;
 use std::rc::Rc;

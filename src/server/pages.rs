@@ -7,7 +7,7 @@ use super::Site;
 use crate::art::{hero_svg, logo_svg, mystery_svg};
 use crate::content::{self as c, Card, HEROES, WORLDS, World, footer as f, ui};
 use crate::i18n::{Lang, Tx};
-use crate::islands::{heroes as heroes_island, install, runner};
+use crate::islands::{heroes as heroes_island, install, runner, stage};
 use crate::routes::{Page as PageKind, Route, base, link};
 
 const FONTS: &str = "https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap";
@@ -163,6 +163,7 @@ fn blobs(count: usize) -> Element {
         .class("blobs")
         .attr("aria-hidden", "true")
         .children((0..count).map(|i| span().class("blob").style(format!("--i:{i}"))))
+        .children((0..count + 2).map(|i| span().class("orb").style(format!("--i:{i}"))))
 }
 
 /// Twinkling stars and confetti in a section.
@@ -323,6 +324,7 @@ fn layout(ctx: &Ctx<'_>, title: &str, description: &str, content: Element) -> Pa
         .child(a().class("skip").href("#main").text(ctx.t(ui::SKIP)))
         .child(div().class("progress").attr("aria-hidden", "true"))
         .child(div().class("sparks").attr("aria-hidden", "true"))
+        .child(div().class("defs").html(crate::art::shading_defs()))
         .child(navbar(ctx))
         .child(content.id("main"))
         .child(site_footer(ctx));
@@ -752,7 +754,8 @@ fn home(ctx: &Ctx<'_>) -> Page {
                                 .class("stage__speed")
                                 .children((0..6).map(|i| span().style(format!("--i:{i}")))),
                         )
-                        .child(span().class("stage__bubble").text("Zoom! 💨")),
+                        .child(span().class("stage__bubble").text("Zoom! 💨"))
+                        .child(island("stage", format!("{}|city|home", lang.code()), stage)),
                 ),
         )
         .child(
@@ -1479,6 +1482,32 @@ fn worlds_page(ctx: &Ctx<'_>) -> Page {
             ctx.t(ui::WORLDS_TITLE),
             ctx.t(ui::WORLDS_LEAD),
         ))
+        .child(
+            section("explore", "explore").child(
+                wrap()
+                    .child(head(
+                        "3D",
+                        ctx.t(Tx(
+                            "Explore les mondes en 3D.",
+                            "Explore the worlds in 3D.",
+                            "Explora los mundos en 3D.",
+                        )),
+                        Some(ctx.t(Tx(
+                            "Choisis un monde : un héros y court tout seul, en vraie 3D calculée par Rust et WebGL.",
+                            "Pick a world: a hero runs through it on its own, in real 3D computed by Rust and WebGL.",
+                            "Elige un mundo: un héroe lo recorre solo, en 3D real calculado por Rust y WebGL.",
+                        ))),
+                    ))
+                    .child(reveal(
+                        div().class("explore__frame").child(island(
+                            "stage",
+                            format!("{}|city|tabs", ctx.lang().code()),
+                            stage,
+                        )),
+                        100,
+                    )),
+            ),
+        )
         .child(list)
         .child(has)
         .child(seasons)

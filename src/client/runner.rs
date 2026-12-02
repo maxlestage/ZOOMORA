@@ -9,6 +9,7 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 use web_sys::{CanvasRenderingContext2d as Ctx2d, HtmlCanvasElement, HtmlElement};
 
+use super::world3d::{View, World3D};
 use super::{all_in, on, on_passive, random, reduced_motion, request_frame, storage, window};
 use crate::content::{HEROES, Species, WORLDS};
 use crate::game::{Action, Event, Game, HORIZON, Kind, State};
@@ -87,7 +88,9 @@ struct Runner {
     game: Game,
     root: HtmlElement,
     canvas: HtmlCanvasElement,
-    ctx: Ctx2d,
+    ctx: Option<Ctx2d>,
+    /// The 3D view (WebGL 2), when the browser has it.
+    deep: Option<(paquets::scene::Renderer, World3D)>,
     hero: usize,
     best: u32,
     shown: (u32, u32),
@@ -111,29 +114,46 @@ pub fn start(el: &web_sys::Element) {
     else {
         return;
     };
-    let Some(ctx) = canvas
-        .get_context("2d")
-        .ok()
-        .flatten()
-        .and_then(|c| c.dyn_into::<Ctx2d>().ok())
-    else {
-        return;
-    };
-    let best = storage()
-        .and_then(|s| s.get_item(BEST_KEY).ok().flatten())
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(0);
-    let hero = storage()
+    let hero_saved = storage()
         .and_then(|s| s.get_item(HERO_KEY).ok().flatten())
         .and_then(|v| v.parse::<usize>().ok())
         .filter(|h| *h < HEROES.len())
         .unwrap_or(0);
+    // 3D with WebGL 2, else the flat canvas.
+    let canvas_el: web_sys::Element = canvas.clone().into();
+    let deep = paquets::scene::Renderer::new(&canvas_el)
+        .ok()
+        .map(|mut renderer| {
+            renderer.set_pixel_ratio(window().device_pixel_ratio().clamp(1.0, 2.0));
+            renderer.tone_mapping = paquets::scene::ToneMapping::AcesFilmic;
+            renderer.set_clear_color(0x000000, 0.0);
+            (renderer, World3D::new(0, hero_saved, View::Chase))
+        });
+    let ctx = if deep.is_some() {
+        let _ = root.class_list().add_1("is-3d");
+        None
+    } else {
+        canvas
+            .get_context("2d")
+            .ok()
+            .flatten()
+            .and_then(|c| c.dyn_into::<Ctx2d>().ok())
+    };
+    if deep.is_none() && ctx.is_none() {
+        return;
+    }
+    let best = storage()
+        .and_then(|s| s.get_item(BEST_KEY).ok().flatten())
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    let hero = hero_saved;
     let seed = (random() * 1e15) as u64;
     let runner = Rc::new(RefCell::new(Runner {
         game: Game::new(seed),
         root: root.clone(),
         canvas: canvas.clone(),
         ctx,
+        deep,
         hero,
         best,
         shown: (u32::MAX, u32::MAX),
@@ -291,6 +311,9 @@ impl Runner {
 
     fn pick(&mut self, index: usize) {
         self.hero = index;
+        if let Some((_, w)) = &mut self.deep {
+            w.set_hero(index);
+        }
         let node: web_sys::Node = self.root.clone().into();
         for chip in all_in(&node, ".runner__hero") {
             let on = chip.get_attribute("data-hero").as_deref() == Some(&index.to_string());
@@ -302,9 +325,11 @@ impl Runner {
         let dpr = window().device_pixel_ratio().clamp(1.0, 2.5);
         let w = f64::from(self.canvas.client_width()).max(200.0);
         let h = f64::from(self.canvas.client_height()).max(260.0);
-        self.canvas.set_width((w * dpr) as u32);
-        self.canvas.set_height((h * dpr) as u32);
-        let _ = self.ctx.set_transform(dpr, 0.0, 0.0, dpr, 0.0, 0.0);
+        if let Some(ctx) = &self.ctx {
+            self.canvas.set_width((w * dpr) as u32);
+            self.canvas.set_height((h * dpr) as u32);
+            let _ = ctx.set_transform(dpr, 0.0, 0.0, dpr, 0.0, 0.0);
+        }
     }
 
     fn begin(&mut self) {
@@ -316,13 +341,21 @@ impl Runner {
         self.banner(0);
     }
 
-    fn banner(&self, world: usize) {
-        let theme = &THEMES[world % THEMES.len()];
+    fn banner(&mut self, world: usize) {
+        let index = if let Some((_, w)) = &mut self.deep {
+            w.set_theme(world % WORLDS.len());
+            let _ = self
+                .root
+                .set_attribute("data-world", WORLDS[world % WORLDS.len()].id);
+            world % WORLDS.len()
+        } else {
+            THEMES[world % THEMES.len()].world
+        };
         let node: web_sys::Node = self.root.clone().into();
         for el in all_in(&node, ".runner__world") {
             el.set_text_content(Some(&format!(
                 "{} {}",
-                WORLDS[theme.world].emoji, WORLDS[theme.world].name
+                WORLDS[index].emoji, WORLDS[index].name
             )));
             let _ = el.class_list().remove_1("is-shown");
             let _ = el.offset_width();
@@ -352,6 +385,11 @@ impl Runner {
                 }
                 Event::Crash => {
                     self.shake = if calm { 0.0 } else { 0.4 };
+                    if let Some((_, w)) = &mut self.deep
+                        && !calm
+                    {
+                        w.shake();
+                    }
                     self.flash = 0.3;
                     let score = self.game.score();
                     if score > self.best {
@@ -390,7 +428,12 @@ impl Runner {
         self.particles.retain(|p| p.life > 0.0);
         self.shake = (self.shake - dt).max(0.0);
         self.flash = (self.flash - dt).max(0.0);
-        self.draw();
+        if let Some((renderer, world)) = &mut self.deep {
+            world.update(&self.game, self.game.time, dt as f32);
+            renderer.render(&world.scene, &world.camera);
+        } else {
+            self.draw();
+        }
     }
 
     fn size(&self) -> (f64, f64) {
@@ -418,7 +461,9 @@ impl Runner {
     }
 
     fn draw(&self) {
-        let ctx = &self.ctx;
+        let Some(ctx) = self.ctx.as_ref() else {
+            return;
+        };
         let (w, h) = self.size();
         let theme = &THEMES[self.game.world % THEMES.len()];
         let t = f64::from(self.game.time);
@@ -566,7 +611,9 @@ impl Runner {
 
     /// A strip of the track between lanes `x1`–`x2` and depths `z1`–`z2`.
     fn quad(&self, x1: f64, x2: f64, z1: f64, z2: f64, color: &str) {
-        let ctx = &self.ctx;
+        let Some(ctx) = self.ctx.as_ref() else {
+            return;
+        };
         let (ax, ay, _) = self.project(x1, z1);
         let (bx, by, _) = self.project(x2, z1);
         let (cx, cy, _) = self.project(x2, z2);
@@ -587,7 +634,9 @@ impl Runner {
     }
 
     fn thing(&self, thing: &crate::game::Thing, theme: &Theme, t: f64) {
-        let ctx = &self.ctx;
+        let Some(ctx) = self.ctx.as_ref() else {
+            return;
+        };
         let lane = f64::from(thing.lane);
         let z = f64::from(thing.z);
         let (x, y, s) = self.project(lane, z);
@@ -681,7 +730,9 @@ impl Runner {
     }
 
     fn hero(&self, t: f64) {
-        let ctx = &self.ctx;
+        let Some(ctx) = self.ctx.as_ref() else {
+            return;
+        };
         let hero = &HEROES[self.hero];
         let (body, belly, _) = hero.colors;
         let (x, ground, s) = self.project(f64::from(self.game.x), 0.0);

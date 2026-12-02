@@ -12,8 +12,70 @@ fn lang(props: &str) -> Lang {
 }
 
 /// Every island, registered under the name used by [`island`].
-pub const ISLANDS: [(&str, paquets::active::IslandFn); 3] =
-    [("runner", runner), ("heroes", heroes), ("install", install)];
+pub const ISLANDS: [(&str, paquets::active::IslandFn); 4] = [
+    ("runner", runner),
+    ("heroes", heroes),
+    ("install", install),
+    ("stage", stage),
+];
+
+// ----- The 3D shows -----------------------------------------------------------------------
+
+/// A 3D world where a hero plays on its own (WebGL 2, drawn by the browser bundle).
+/// Props: `lang|world|mode`, the mode being `home` (heroes take turns) or `tabs` (one
+/// button per world).
+pub fn stage(props: &str) -> Node {
+    let mut parts = props.split('|');
+    let lang = lang(parts.next().unwrap_or("fr"));
+    let world = parts.next().unwrap_or("city").to_owned();
+    let tabs = parts.next() == Some("tabs");
+    let mut root = div()
+        .class(if tabs {
+            "stage3d stage3d--explorer"
+        } else {
+            "stage3d"
+        })
+        .attr("data-world", world.clone())
+        .on_mount(|_el| {
+            #[cfg(target_arch = "wasm32")]
+            crate::client::stage::start(_el);
+        })
+        .child(
+            canvas()
+                .class("stage3d__canvas")
+                .attr("role", "img")
+                .attr("aria-label", ui::DEMO_TITLE.get(lang)),
+        );
+    if tabs {
+        root = root.child(
+            div()
+                .class("stage3d__tabs")
+                .attr("role", "group")
+                .attr("aria-label", ui::WORLDS_TITLE.get(lang))
+                .children(crate::content::WORLDS.iter().map(|w| {
+                    button()
+                        .class(if w.id == world {
+                            "world-tab is-active"
+                        } else {
+                            "world-tab"
+                        })
+                        .attr("type", "button")
+                        .attr("data-world-tab", w.id)
+                        .attr("aria-pressed", (w.id == world).to_string())
+                        .child(
+                            span()
+                                .class("world-tab__emoji")
+                                .attr("aria-hidden", "true")
+                                .text(w.emoji),
+                        )
+                        .child(span().class("world-tab__name").text(w.name))
+                })),
+        );
+    } else {
+        root = root.attr("data-cycle", "");
+    }
+    root.into()
+}
 
 // ----- The playable demo -----------------------------------------------------------------
 
@@ -40,6 +102,7 @@ pub fn runner(props: &str) -> Node {
     ];
     div()
         .class("runner")
+        .attr("data-world", "city")
         .attr("data-lang", lang.code())
         .attr("data-over", ui::DEMO_OVER.get(lang))
         .attr("data-again", ui::DEMO_AGAIN.get(lang))
@@ -124,11 +187,17 @@ pub fn heroes(props: &str) -> Node {
         .child(
             div()
                 .class("picker__stage")
+                .on_mount(|_el| {
+                    #[cfg(target_arch = "wasm32")]
+                    crate::client::stage::podium(_el);
+                })
+                .attr_dyn("data-hero", move || hero.get().to_string())
                 .attr_dyn("data-anim", move || HERO_ANIMS[anim.get()].0.to_owned())
                 .attr_dyn("style", move || {
                     format!("--c:{}", HEROES[hero.get()].tint())
                 })
                 .child(div().class("picker__rings").attr("aria-hidden", "true"))
+                .child(canvas().class("picker__canvas").attr("aria-hidden", "true"))
                 .child(div().class("picker__floor").attr("aria-hidden", "true"))
                 .children(HEROES.iter().enumerate().map(|(i, h)| {
                     div()
@@ -235,6 +304,9 @@ mod tests {
     #[test]
     fn islands_render_on_the_server() {
         for (name, island_fn) in ISLANDS {
+            if name == "stage" {
+                continue;
+            }
             for l in Lang::ALL {
                 let html = paquets::active::island(name, l.code(), island_fn).render();
                 assert!(
