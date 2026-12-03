@@ -661,71 +661,55 @@ impl Runner {
                 ellipse(ctx, x, cy, r * squeeze * 0.75, r * 0.75);
             }
             Kind::Barrier => {
-                let top = y - 1.0 * m;
-                ctx.set_fill_style_str("#2b2440");
-                ctx.fill_rect(x - half, top, half * 0.14, 1.0 * m);
-                ctx.fill_rect(x + half * 0.86, top, half * 0.14, 1.0 * m);
-                // Striped board.
-                let bh = 0.45 * m;
-                for i in 0..6 {
-                    ctx.set_fill_style_str(if i % 2 == 0 { "#ff5fa2" } else { "#ffffff" });
-                    let bw = half * 2.0 / 6.0;
-                    ctx.fill_rect(x - half + f64::from(i) * bw, top, bw + 0.5, bh);
-                }
+                // A bouncy log with two coloured rings.
+                let cy = y - 0.45 * m;
+                ctx.set_fill_style_str("#c98b52");
+                ctx.fill_rect(x - half, cy - 0.42 * m, half * 2.0, 0.84 * m);
+                ctx.set_fill_style_str("#f1c48a");
+                ellipse(ctx, x - half, cy, 0.18 * m, 0.42 * m);
+                ellipse(ctx, x + half, cy, 0.18 * m, 0.42 * m);
+                ctx.set_fill_style_str("#ff5fa2");
+                ctx.fill_rect(x - half * 0.5, cy - 0.44 * m, half * 0.14, 0.88 * m);
+                ctx.set_fill_style_str("#4fd8b0");
+                ctx.fill_rect(x + half * 0.36, cy - 0.44 * m, half * 0.14, 0.88 * m);
             }
             Kind::Bar => {
-                let top = y - 2.9 * m;
-                ctx.set_fill_style_str("#2b2440");
-                ctx.fill_rect(x - half, top, half * 0.12, 2.9 * m);
-                ctx.fill_rect(x + half * 0.88, top, half * 0.12, 2.9 * m);
-                let bh = 0.6 * m;
-                for i in 0..6 {
-                    ctx.set_fill_style_str(if i % 2 == 0 { "#ffd23f" } else { "#2b2440" });
-                    let bw = half * 2.0 / 6.0;
-                    ctx.fill_rect(x - half + f64::from(i) * bw, top + 0.2 * m, bw + 0.5, bh);
+                // Two glowing posts holding rainbow bubbles: slide under them.
+                ctx.set_fill_style_str("#fff4fb");
+                ctx.fill_rect(x - half, y - 2.1 * m, half * 0.12, 2.1 * m);
+                ctx.fill_rect(x + half * 0.88, y - 2.1 * m, half * 0.12, 2.1 * m);
+                let colors = [
+                    "#ff5fa2", "#ff8a3d", "#ffd23f", "#4fd8b0", "#6ec3ff", "#c9a7ff",
+                ];
+                for (i, c) in colors.iter().enumerate() {
+                    ctx.set_fill_style_str(c);
+                    let bx = x - half * 0.75 + f64::from(i as u8) * half * 0.3;
+                    circle(ctx, bx, y - 1.58 * m, (0.2 * m).max(1.0));
                 }
             }
             Kind::Train => {
+                // A giant caterpillar: round segments, the head in front.
                 let len = f64::from(thing.kind.length());
-                let (bx, by, bs) = self.project(lane, z + len);
-                let bm = self.metres(bs);
-                let bhalf = self.lane_px(self.size().0) * bs * 0.45;
-                let height = 3.6;
-                let fhalf = half * 1.07;
-                // Roof, from the front to the back.
-                ctx.set_fill_style_str(theme.train.1);
-                ctx.begin_path();
-                ctx.move_to(x - fhalf, y - height * m);
-                ctx.line_to(x + fhalf, y - height * m);
-                ctx.line_to(bx + bhalf, by - height * bm);
-                ctx.line_to(bx - bhalf, by - height * bm);
-                ctx.close_path();
-                ctx.fill();
-                // The face.
-                ctx.set_fill_style_str(theme.train.0);
-                ctx.fill_rect(x - fhalf, y - height * m, fhalf * 2.0, height * m);
-                ctx.set_fill_style_str("#d9f4ff");
-                ctx.fill_rect(
-                    x - fhalf * 0.75,
-                    y - height * m * 0.85,
-                    fhalf * 1.5,
-                    height * m * 0.32,
-                );
-                ctx.set_fill_style_str("#ffd23f");
-                circle(
-                    ctx,
-                    x - fhalf * 0.55,
-                    y - height * m * 0.22,
-                    (0.22 * m).max(1.0),
-                );
-                circle(
-                    ctx,
-                    x + fhalf * 0.55,
-                    y - height * m * 0.22,
-                    (0.22 * m).max(1.0),
-                );
-                ctx.set_fill_style_str("#2b2440");
-                ctx.fill_rect(x - fhalf, y - 0.25 * m, fhalf * 2.0, 0.25 * m);
+                for i in (0..5).rev() {
+                    let seg = f64::from(i) * (len - 2.2) / 4.0 + 1.2;
+                    let (sx, sy, ss) = self.project(lane, z + seg);
+                    let sm = self.metres(ss);
+                    let r = (if i == 0 { 1.25 } else { 1.12 }) * sm;
+                    ctx.set_fill_style_str(if i % 2 == 0 {
+                        theme.train.0
+                    } else {
+                        theme.train.1
+                    });
+                    circle(ctx, sx, sy - r - 0.25 * sm, r);
+                }
+                let r = 1.25 * m;
+                let hy = y - r - 0.25 * m;
+                for side in [-1.0, 1.0] {
+                    ctx.set_fill_style_str("#ffffff");
+                    circle(ctx, x + side * 0.42 * m, hy - 0.3 * m, 0.3 * m);
+                    ctx.set_fill_style_str("#2b2440");
+                    circle(ctx, x + side * 0.4 * m, hy - 0.28 * m, 0.15 * m);
+                }
             }
         }
     }

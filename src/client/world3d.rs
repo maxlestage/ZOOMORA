@@ -1153,6 +1153,7 @@ pub struct World3D {
     view: View,
     shake: f32,
     birds: Vec<(ObjectId, f32, f32)>,
+    sea: Vec<(ObjectId, f32, f32)>,
     balloons: Vec<(ObjectId, f32)>,
     dust: Vec<(ObjectId, f32)>,
     dust_timer: f32,
@@ -1194,6 +1195,7 @@ impl World3D {
             view,
             shake: 0.0,
             birds: Vec::new(),
+            sea: Vec::new(),
             balloons: Vec::new(),
             dust: Vec::new(),
             dust_timer: 0.0,
@@ -1252,18 +1254,33 @@ impl World3D {
         let rim = scene.add(DirectionalLight::new(0xffd6f0, theme.light * 0.45));
         scene[rim].position.set(2.0, 6.0, -14.0);
 
-        // The ground, far mountains or skyline.
-        let ground = scene.add(Mesh::new(
-            PlaneGeometry::new(260.0, 260.0),
-            MeshStandardMaterial::new()
-                .color(theme.ground)
-                .roughness(0.95)
-                .map(shapes.tex.grass.clone().repeat(90.0, 90.0)),
-        ));
-        scene[ground].rotation.x = -FRAC_PI_2;
-        scene[ground].position.set(0.0, -0.01, -100.0);
-        scene[ground].receive_shadow = true;
+        // No ground: the path floats over a sea of clouds, islands far away.
         scenery::horizon(&mut scene, shapes, theme);
+        self.sea.clear();
+        let foam = scenery::mat(scenery::light(theme.palette[2], 0.82), 1.0)
+            .emissive(scenery::dim(scenery::light(theme.palette[2], 0.82), 0.28));
+        for i in 0..34u32 {
+            let mut k = scenery::Kit::new(shapes);
+            for j in 0..4u32 {
+                let r = 2.5 + scenery::rnd(i * 13 + j) * 3.5;
+                k.add(
+                    &foam,
+                    scenery::Sh::Low,
+                    [
+                        j as f32 * 2.8 - 4.0,
+                        scenery::rnd(i * 7 + j) * 1.2,
+                        (scenery::rnd(i + j * 9) - 0.5) * 3.0,
+                    ],
+                    [r, r * 0.45, r],
+                    [0.0; 3],
+                    false,
+                );
+            }
+            let id = k.finish(&mut scene, None);
+            let x = (scenery::rnd(i + 700) - 0.5) * 70.0;
+            let slot = scenery::rnd(i + 710) * (SPAN + BEHIND + 20.0);
+            self.sea.push((id, x, slot));
+        }
 
         // The railway, in pieces that loop.
         self.chunks = (0..((SPAN + BEHIND) / CHUNK).ceil() as u32 + 1)
@@ -1500,7 +1517,19 @@ impl World3D {
         let chunk_span = self.chunks.len() as f32 * CHUNK;
         for (i, chunk) in self.chunks.iter().enumerate() {
             let z = -((i as f32 * CHUNK - dist).rem_euclid(chunk_span) - BEHIND - CHUNK);
-            scene[*chunk].position.set(0.0, 0.0, z);
+            // The living path: each piece rises into place as it comes.
+            let far = -(z - CHUNK);
+            let rise = ((far - (SPAN - 30.0)) / 26.0).clamp(0.0, 1.0);
+            let o = &mut scene[*chunk];
+            o.position.set(0.0, -7.0 * rise * rise, z);
+            o.rotation.x = rise * 0.25;
+        }
+        for (id, x, slot) in &self.sea {
+            let span = SPAN + BEHIND + 20.0;
+            let z = -((*slot - dist * 0.8).rem_euclid(span) - BEHIND - 10.0);
+            scene[*id]
+                .position
+                .set(*x, -9.0 + (t * 0.3 + x).sin() * 0.3, z);
         }
         for (id, x, slot) in &self.props {
             let z = wrap(*slot, total);
@@ -1508,7 +1537,7 @@ impl World3D {
             let grow = ((-z - (SPAN - 16.0)) / 16.0).clamp(0.0, 1.0);
             let k = 1.0 - grow * grow;
             let o = &mut scene[*id];
-            o.position.set(*x, 0.0, z);
+            o.position.set(*x, (t * 0.6 + *slot).sin() * 0.3 - 0.4, z);
             o.scale.set(k, k, k);
             o.visible = k > 0.02;
         }
@@ -1574,19 +1603,25 @@ impl World3D {
                     self.coins
                         .items
                         .get(c - 1)
-                        .map(|id| (*id, if over { 2.2 } else { 1.0 }))
+                        .map(|id| (*id, if over { 2.3 } else { 1.2 }))
                 }
                 Kind::Barrier => {
                     b += 1;
-                    self.barriers.items.get(b - 1).map(|id| (*id, 0.25))
+                    self.barriers
+                        .items
+                        .get(b - 1)
+                        .map(|id| (*id, scenery::PATH_Y))
                 }
                 Kind::Bar => {
                     r += 1;
-                    self.bars.items.get(r - 1).map(|id| (*id, 0.25))
+                    self.bars.items.get(r - 1).map(|id| (*id, scenery::PATH_Y))
                 }
                 Kind::Train => {
                     tr += 1;
-                    self.trains.items.get(tr - 1).map(|id| (*id, 0.25))
+                    self.trains
+                        .items
+                        .get(tr - 1)
+                        .map(|id| (*id, scenery::PATH_Y))
                 }
             };
             if let Some((id, y)) = slot {
@@ -1656,7 +1691,7 @@ impl World3D {
         let hx = game.x * LANE;
         {
             let o = &mut scene[self.hero_holder];
-            o.position.set(hx, 0.25, 0.0);
+            o.position.set(hx, scenery::PATH_Y, 0.0);
             o.rotation.y = PI - (game.lane as f32 - game.x) * 0.5;
         }
         animate(scene, &self.rig, anim, t);

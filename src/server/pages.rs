@@ -735,12 +735,12 @@ fn home(ctx: &Ctx<'_>) -> Page {
                                 .child(
                                     span()
                                         .class("stage__obstacle stage__obstacle--a")
-                                        .text("🚧"),
+                                        .text("🪵"),
                                 )
                                 .child(
                                     span()
                                         .class("stage__obstacle stage__obstacle--b")
-                                        .text("🚆"),
+                                        .text("🐛"),
                                 ),
                         )
                         .child(hero_figure(zippy, "run", "stage__hero"))
