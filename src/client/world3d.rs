@@ -1158,6 +1158,12 @@ pub struct World3D {
     dust: Vec<(ObjectId, f32)>,
     dust_timer: f32,
     dust_next: usize,
+    sparks: Vec<(ObjectId, [f32; 3], f32)>,
+    spark_next: usize,
+    trail: Vec<(ObjectId, f32)>,
+    trail_timer: f32,
+    trail_next: usize,
+    fov: f32,
 }
 
 impl World3D {
@@ -1200,6 +1206,12 @@ impl World3D {
             dust: Vec::new(),
             dust_timer: 0.0,
             dust_next: 0,
+            sparks: Vec::new(),
+            spark_next: 0,
+            trail: Vec::new(),
+            trail_timer: 0.0,
+            trail_next: 0,
+            fov: 55.0,
         };
         world.build();
         world
@@ -1229,6 +1241,28 @@ impl World3D {
 
     pub fn shake(&mut self) {
         self.shake = 0.45;
+    }
+
+    /// A burst of sparkles where a gem was picked up, in `lane`.
+    pub fn burst(&mut self, lane: i32, y: f32) {
+        for k in 0..10u32 {
+            let n = self.spark_next;
+            self.spark_next += 1;
+            let i = n % self.sparks.len().max(1);
+            let Some((id, vel, life)) = self.sparks.get_mut(i) else {
+                return;
+            };
+            let a = k as f32 / 10.0 * TAU + scenery::rnd(n as u32) * 0.5;
+            *vel = [
+                a.cos() * 3.2,
+                2.5 + scenery::rnd(n as u32 + 7) * 3.0,
+                a.sin() * 2.0 - 1.0,
+            ];
+            *life = 0.55;
+            let o = &mut self.scene[*id];
+            o.visible = true;
+            o.position.set(lane as f32 * LANE, y, -0.6);
+        }
     }
 
     fn build(&mut self) {
@@ -1496,6 +1530,32 @@ impl World3D {
             })
             .collect();
 
+        // Sparkles for the gems, a glowing trail behind the hero.
+        self.sparks = (0..30u32)
+            .map(|i| {
+                let c = if i % 3 == 0 { 0xffffff } else { 0xffd23f };
+                let id = scene.add(Mesh::new(shapes.sphere_lo.clone(), glow(c)));
+                scene[id].visible = false;
+                (id, [0.0; 3], 0.0)
+            })
+            .collect();
+        let tint = u32::from_str_radix(HEROES[self.hero_index].tint().trim_start_matches('#'), 16)
+            .unwrap_or(0xff5fa2);
+        self.trail = (0..16)
+            .map(|_| {
+                let id = scene.add(Mesh::new(
+                    shapes.sphere_lo.clone(),
+                    MeshStandardMaterial::new()
+                        .color(tint)
+                        .emissive(tint)
+                        .opacity(0.38)
+                        .transparent(true),
+                ));
+                scene[id].visible = false;
+                (id, 1.0)
+            })
+            .collect();
+
         // The hero.
         self.hero_holder = group(&mut scene, None);
         self.rig = build_hero(
@@ -1696,12 +1756,55 @@ impl World3D {
         }
         animate(scene, &self.rig, anim, t);
 
+        // Sparkles fly and fade; the trail follows the hero.
+        for (id, vel, life) in &mut self.sparks {
+            if *life <= 0.0 {
+                continue;
+            }
+            *life -= dt;
+            vel[1] -= 9.0 * dt;
+            let o = &mut scene[*id];
+            o.position.x += vel[0] * dt;
+            o.position.y += vel[1] * dt;
+            o.position.z += vel[2] * dt + game.speed * dt * 0.3;
+            let k = (*life / 0.55).max(0.0) * 0.12;
+            o.scale.set(k, k, k);
+            o.visible = *life > 0.0;
+        }
+        self.trail_timer -= dt;
+        if game.state == State::Running && self.trail_timer <= 0.0 && !self.trail.is_empty() {
+            self.trail_timer = 0.025;
+            let i = self.trail_next % self.trail.len();
+            self.trail_next += 1;
+            let (id, age) = &mut self.trail[i];
+            *age = 0.0;
+            let o = &mut scene[*id];
+            o.visible = true;
+            let body = if game.slide > 0.0 { 0.55 } else { 1.0 };
+            o.position.set(hx, scenery::PATH_Y + body + game.y, 0.5);
+        }
+        for (id, age) in &mut self.trail {
+            *age += dt;
+            let o = &mut scene[*id];
+            if *age > 0.35 {
+                o.visible = false;
+                continue;
+            }
+            o.position.z += game.speed * dt;
+            let k = 0.2 * (1.0 - *age / 0.35);
+            o.scale.set(k, k * 0.8, k);
+        }
+
         // The camera.
         self.shake = (self.shake - dt).max(0.0);
         let jitter = self.shake * 0.6;
         let cam = &mut self.camera;
         match self.view {
             View::Chase => {
+                // The view widens with the speed.
+                let target = 55.0 + ((game.speed - 15.0) / 17.0).clamp(0.0, 1.0) * 12.0;
+                self.fov += (target - self.fov) * (1.0 - (-dt * 3.0).exp());
+                cam.fov = self.fov;
                 cam.position.set(
                     hx * 0.55 + (t * 60.0).sin() * jitter,
                     4.3 + game.y * 0.25,

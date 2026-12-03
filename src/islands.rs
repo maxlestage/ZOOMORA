@@ -131,6 +131,14 @@ pub fn runner(props: &str) -> Node {
                         .attr("role", "img"),
                 )
                 .child(div().class("runner__world").attr("aria-hidden", "true"))
+                .child(div().class("runner__count").attr("aria-live", "assertive"))
+                .child(div().class("runner__pops").attr("aria-hidden", "true"))
+                .child(
+                    div()
+                        .class("runner__speed")
+                        .attr("aria-hidden", "true")
+                        .children((0..10).map(|i| span().style(format!("--i:{i}")))),
+                )
                 .child(
                     button()
                         .class("runner__start")

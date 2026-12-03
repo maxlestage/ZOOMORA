@@ -100,6 +100,9 @@ struct Runner {
     shake: f64,
     flash: f64,
     touch: Option<(i32, i32)>,
+    /// Seconds left before the run starts (3, 2, 1, go).
+    countdown: f32,
+    fast: bool,
 }
 
 pub fn start(el: &web_sys::Element) {
@@ -164,6 +167,8 @@ pub fn start(el: &web_sys::Element) {
         shake: 0.0,
         flash: 0.0,
         touch: None,
+        countdown: 0.0,
+        fast: false,
     }));
     {
         let mut r = runner.borrow_mut();
@@ -213,20 +218,20 @@ pub fn start(el: &web_sys::Element) {
     on_passive(&canvas, "pointerdown", move |e: web_sys::PointerEvent| {
         r.borrow_mut().touch = Some((e.client_x(), e.client_y()));
     });
+    // A swipe acts as soon as the finger has moved enough, without waiting for it to
+    // leave the screen.
     let r = runner.clone();
-    on_passive(&canvas, "pointerup", move |e: web_sys::PointerEvent| {
+    on_passive(&canvas, "pointermove", move |e: web_sys::PointerEvent| {
         let mut r = r.borrow_mut();
-        let Some((x0, y0)) = r.touch.take() else {
+        let Some((x0, y0)) = r.touch else {
             return;
         };
         let (dx, dy) = (e.client_x() - x0, e.client_y() - y0);
-        if r.game.state != State::Running {
-            r.begin();
+        if dx.abs().max(dy.abs()) < 24 || r.game.state != State::Running {
             return;
         }
-        let action = if dx.abs().max(dy.abs()) < 18 {
-            Action::Jump
-        } else if dx.abs() > dy.abs() {
+        r.touch = None;
+        let action = if dx.abs() > dy.abs() {
             if dx > 0 { Action::Right } else { Action::Left }
         } else if dy > 0 {
             Action::Slide
@@ -234,6 +239,19 @@ pub fn start(el: &web_sys::Element) {
             Action::Jump
         };
         r.game.input(action);
+    });
+    let r = runner.clone();
+    on_passive(&canvas, "pointerup", move |_: web_sys::PointerEvent| {
+        let mut r = r.borrow_mut();
+        // A tap: start, or jump.
+        if r.touch.take().is_none() {
+            return;
+        }
+        if r.game.state != State::Running {
+            r.begin();
+        } else {
+            r.game.input(Action::Jump);
+        }
     });
     // The keyboard, while the demo is on screen.
     let r = runner.clone();
@@ -334,12 +352,50 @@ impl Runner {
     }
 
     fn begin(&mut self) {
-        self.game.start();
+        if self.countdown > 0.0 {
+            return;
+        }
+        if self.game.state == State::Over {
+            // Back to the start line, the hero waiting.
+            let seed = (random() * 1e15) as u64;
+            self.game = Game::new(seed);
+        }
+        self.countdown = 2.2;
         self.particles.clear();
         self.shown = (u32::MAX, u32::MAX);
         let _ = self.root.class_list().add_1("is-playing");
         let _ = self.root.class_list().remove_1("is-over");
-        self.banner(0);
+    }
+
+    /// The countdown in the middle of the screen.
+    fn count(&self, label: &str) {
+        let node: web_sys::Node = self.root.clone().into();
+        for el in all_in(&node, ".runner__count") {
+            if el.text_content().as_deref() != Some(label) {
+                el.set_text_content(Some(label));
+                let _ = el.class_list().remove_1("is-pop");
+                let _ = el.offset_width();
+                if !label.is_empty() {
+                    let _ = el.class_list().add_1("is-pop");
+                }
+            }
+        }
+    }
+
+    /// "+1 💎" rising from the lane where a gem was picked up.
+    fn pop(&self, lane: i32) {
+        let node: web_sys::Node = self.root.clone().into();
+        let Some(layer) = all_in(&node, ".runner__pops").into_iter().next() else {
+            return;
+        };
+        let Ok(el) = super::document().create_element("span") else {
+            return;
+        };
+        el.set_class_name("runner__pop");
+        el.set_text_content(Some("+1 💎"));
+        let _ = el.set_attribute("style", &format!("--x:{}%", 50 + lane * 22));
+        let _ = layer.append_child(&el);
+        super::later(800, move || el.remove());
     }
 
     fn banner(&mut self, world: usize) {
@@ -365,11 +421,36 @@ impl Runner {
     }
 
     fn frame(&mut self, dt: f64, calm: bool) {
+        if self.countdown > 0.0 {
+            self.countdown -= dt as f32;
+            let label = match self.countdown {
+                c if c > 1.6 => "3",
+                c if c > 1.0 => "2",
+                c if c > 0.4 => "1",
+                c if c > 0.0 => "GO!",
+                _ => "",
+            };
+            self.count(label);
+            if self.countdown <= 0.0 {
+                self.countdown = 0.0;
+                self.game.start();
+                self.banner(0);
+            }
+        }
         let before = self.game.state;
         let events = self.game.step(dt as f32);
         for event in events {
             match event {
                 Event::Coin { lane } => {
+                    let lift = if self.game.jumping() {
+                        1.2 + self.game.y
+                    } else {
+                        1.4
+                    };
+                    if let Some((_, w)) = &mut self.deep {
+                        w.burst(lane, lift);
+                    }
+                    self.pop(lane);
                     let (w, h) = self.size();
                     let x = w / 2.0 + f64::from(lane) * self.lane_px(w);
                     for i in 0..8 {
@@ -392,6 +473,18 @@ impl Runner {
                         w.shake();
                     }
                     self.flash = 0.3;
+                    // A short buzz on phones that can.
+                    let navigator = window().navigator();
+                    if let Ok(vibrate) = js_sys::Reflect::get(&navigator, &"vibrate".into())
+                        && let Some(vibrate) = vibrate.dyn_ref::<js_sys::Function>()
+                    {
+                        let _ = vibrate.call1(&navigator, &JsValue::from_f64(90.0));
+                    }
+                    let _ = self.root.class_list().add_1("is-hit");
+                    let root = self.root.clone();
+                    super::later(400, move || {
+                        let _ = root.class_list().remove_1("is-hit");
+                    });
                     let score = self.game.score();
                     if score > self.best {
                         self.best = score;
@@ -413,6 +506,11 @@ impl Runner {
             for el in all_in(&node, ".runner__start-text") {
                 el.set_text_content(Some(&format!("{over} · {again}")));
             }
+        }
+        let fast = self.game.state == State::Running && self.game.speed > 20.0;
+        if fast != self.fast {
+            self.fast = fast;
+            let _ = self.root.class_list().toggle_with_force("is-fast", fast);
         }
         let shown = (self.game.score(), self.game.coins);
         if shown != self.shown {
