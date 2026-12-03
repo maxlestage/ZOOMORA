@@ -6488,3 +6488,209 @@ html:not(.has-js) .v1__bar {
 .runner.is-3d .runner__stage > :not(canvas) {
   z-index: 2;
 }
+
+/* ----- The demo: nicer to play ------------------------------------------------------------- */
+
+.runner {
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--pink) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--surface), var(--surface-2));
+}
+
+.runner__hud {
+  gap: 10px;
+}
+
+.runner__stat {
+  position: relative;
+  padding: 10px 6px 8px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff, #fff1f8);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -4px 0 rgba(255, 95, 162, 0.14), 0 8px 18px -12px rgba(255, 95, 162, 0.6);
+  overflow: hidden;
+}
+
+@media (prefers-color-scheme: dark) {
+  .runner__stat {
+    background: linear-gradient(180deg, #2f2160, #24184c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+  }
+}
+
+.runner__stat--score {
+  background: linear-gradient(180deg, #ff7ab4, #ff4f93);
+  color: #fff;
+}
+
+.runner__stat--score .runner__label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.runner__stat strong {
+  font-size: 26px;
+  text-shadow: 0 2px 0 rgba(43, 36, 64, 0.15);
+}
+
+.runner__stat--coins strong::before {
+  content: "💎 ";
+}
+
+.runner__stage {
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.6), 0 20px 40px -22px rgba(91, 50, 160, 0.7);
+}
+
+.runner__count {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 3;
+  font-family: var(--display);
+  font-size: clamp(64px, 22vw, 120px);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 4px 0 #ff4f93, 0 8px 0 #c23a78, 0 18px 30px rgba(27, 16, 54, 0.45);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+}
+
+.runner__count.is-pop {
+  animation: count-pop 0.6s var(--spring) forwards;
+}
+
+@keyframes count-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2) rotate(-12deg);
+    opacity: 0;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.15) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+.runner__pops {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.runner__pop {
+  position: absolute;
+  left: var(--x);
+  bottom: 30%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #c27a00;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  white-space: nowrap;
+  box-shadow: 0 6px 14px -6px rgba(27, 16, 54, 0.5);
+  transform: translateX(-50%);
+  animation: pop-up 0.8s var(--ease) forwards;
+}
+
+@keyframes pop-up {
+  0% {
+    transform: translate(-50%, 10px) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, -10px) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -80px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* Speed lines on the sides when the hero goes fast. */
+.runner__speed {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.runner.is-fast .runner__speed {
+  opacity: 1;
+}
+
+.runner__speed span {
+  position: absolute;
+  top: calc(var(--i) * 9% + 6%);
+  left: calc(var(--i) * 1.5%);
+  width: 26%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85));
+  transform: rotate(calc(-18deg + var(--i) * 4deg));
+  animation: speed-line 0.5s linear infinite;
+  animation-delay: calc(var(--i) * -0.07s);
+}
+
+.runner__speed span:nth-child(even) {
+  left: auto;
+  right: calc(var(--i) * 1.5%);
+  background: linear-gradient(270deg, transparent, rgba(255, 255, 255, 0.85));
+  transform: rotate(calc(18deg - var(--i) * 4deg));
+}
+
+@keyframes speed-line {
+  0% {
+    opacity: 0;
+    translate: 0 -40px;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+
+/* A red pulse at the edges when the hero hits something. */
+.runner.is-hit .runner__stage {
+  animation: hit 0.4s ease-out;
+}
+
+@keyframes hit {
+  0% {
+    box-shadow: inset 0 0 0 0 rgba(255, 61, 90, 0);
+  }
+  30% {
+    box-shadow: inset 0 0 60px 12px rgba(255, 61, 90, 0.75);
+  }
+  100% {
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.6);
+  }
+}
+
+.runner__key {
+  background: linear-gradient(180deg, #ffffff, #ffe8f3);
+  box-shadow: inset 0 2px 0 #fff, 0 5px 0 rgba(255, 95, 162, 0.35), 0 12px 18px -12px rgba(255, 95, 162, 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  .runner__key {
+    background: linear-gradient(180deg, #33256a, #261a52);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 5px 0 rgba(0, 0, 0, 0.4);
+  }
+}
+
+.runner__key:active {
+  transform: translateY(4px) scale(0.96);
+  box-shadow: 0 1px 0 rgba(255, 95, 162, 0.35);
+}
