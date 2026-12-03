@@ -1,5 +1,5 @@
-//! Textures made pixel by pixel in Rust: gravel, wood, concrete, paving, grass, bricks,
-//! roof tiles and painted metal. They are light greys, tinted by each material's color,
+//! Textures made pixel by pixel in Rust: gravel, wood, concrete, grass, bricks and roof
+//! tiles. They are light greys, tinted by each material's color,
 //! and tile every two metres (the world-space UVs of `scenery::Kit`).
 
 use paquets::scene::{Texture, Wrapping};
@@ -57,11 +57,9 @@ pub struct Textures {
     pub gravel: Texture,
     pub wood: Texture,
     pub concrete: Texture,
-    pub paving: Texture,
     pub grass: Texture,
     pub bricks: Texture,
     pub tiles: Texture,
-    pub panel: Texture,
 }
 
 impl Textures {
@@ -87,16 +85,6 @@ impl Textures {
                     0.0
                 };
                 0.8 + n * 0.2 - seam
-            }),
-            paving: make(|u, v, _, _| {
-                let (cu, cv) = ((u * 4.0).floor(), (v * 4.0).floor());
-                let tile = hash(cu as i32, cv as i32, 6);
-                let edge = (u * 4.0)
-                    .fract()
-                    .min(1.0 - (u * 4.0).fract())
-                    .min((v * 4.0).fract().min(1.0 - (v * 4.0).fract()));
-                let seam = if edge < 0.04 { 0.22 } else { 0.0 };
-                0.78 + tile * 0.14 + fbm(u, v, 16, 7) * 0.08 - seam
             }),
             grass: make(|u, v, x, y| {
                 let n = fbm(u, v, 8, 8);
@@ -129,14 +117,6 @@ impl Textures {
                 let fu = (u * 10.0 + shift).fract();
                 let curve = ((fu - 0.5).abs() * 2.0).powi(2);
                 0.92 - fv * 0.25 - curve * 0.12
-            }),
-            panel: make(|u, v, _, _| {
-                let seam = if (v * 3.0).fract() < 0.01 || (u * 2.0).fract() < 0.006 {
-                    0.12
-                } else {
-                    0.0
-                };
-                0.94 + fbm(u, v, 8, 12) * 0.06 - seam
             }),
         }
     }

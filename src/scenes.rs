@@ -24,9 +24,6 @@ struct Look {
     far: &'static str,
     mid: &'static str,
     ground: [&'static str; 2],
-    ballast: &'static str,
-    sleeper: &'static str,
-    rail: &'static str,
     moon: bool,
     stars: bool,
 }
@@ -39,9 +36,6 @@ fn look(id: &str) -> Look {
             far: "#ffb3d9",
             mid: "#ff8fc0",
             ground: ["#ffd1e8", "#ffb8da"],
-            ballast: "#b06a48",
-            sleeper: "#fff4e6",
-            rail: "#ffffff",
             moon: false,
             stars: false,
         },
@@ -51,9 +45,6 @@ fn look(id: &str) -> Look {
             far: "#2a4f6b",
             mid: "#1f5a45",
             ground: ["#2f8a5e", "#226b48"],
-            ballast: "#4a3b2a",
-            sleeper: "#7a5236",
-            rail: "#c9d6e6",
             moon: true,
             stars: true,
         },
@@ -63,9 +54,6 @@ fn look(id: &str) -> Look {
             far: "#cfe3f7",
             mid: "#a9c8ec",
             ground: ["#f4faff", "#e3f0fb"],
-            ballast: "#93a9c2",
-            sleeper: "#6b4a2b",
-            rail: "#e9eef6",
             moon: false,
             stars: false,
         },
@@ -75,9 +63,6 @@ fn look(id: &str) -> Look {
             far: "#3fd0b5",
             mid: "#2fbf8f",
             ground: ["#ffe4a1", "#f5d088"],
-            ballast: "#cfa46a",
-            sleeper: "#8b5a2b",
-            rail: "#f4f4f4",
             moon: false,
             stars: false,
         },
@@ -87,9 +72,6 @@ fn look(id: &str) -> Look {
             far: "#2b1a6e",
             mid: "#3b2a8c",
             ground: ["#2a1a5e", "#20134a"],
-            ballast: "#3b2a8c",
-            sleeper: "#6ef0ff",
-            rail: "#cfd6ff",
             moon: true,
             stars: true,
         },
@@ -99,9 +81,6 @@ fn look(id: &str) -> Look {
             far: "#2d1b4f",
             mid: "#1f1238",
             ground: ["#2e2045", "#241736"],
-            ballast: "#3d2b55",
-            sleeper: "#4a3326",
-            rail: "#a89cc4",
             moon: true,
             stars: true,
         },
@@ -111,9 +90,6 @@ fn look(id: &str) -> Look {
             far: "#0f5a8a",
             mid: "#1b7fa8",
             ground: ["#f2d38e", "#e3bf75"],
-            ballast: "#2a7fb5",
-            sleeper: "#f7e7c0",
-            rail: "#e9f7ff",
             moon: false,
             stars: false,
         },
@@ -123,9 +99,6 @@ fn look(id: &str) -> Look {
             far: "#a99ae6",
             mid: "#7b6fd6",
             ground: ["#8fd99a", "#76c784"],
-            ballast: "#6e6680",
-            sleeper: "#7a5236",
-            rail: "#e9eef6",
             moon: false,
             stars: false,
         },
@@ -398,77 +371,123 @@ fn palm(out: &mut String, x: f32, base: f32, s: f32, lean: f32) {
     );
 }
 
-/// The railway: three tracks running from the horizon to the viewer, with sleepers,
-/// rails, glints and a few coins.
+/// Lightens a `#rrggbb` color towards white.
+fn pastel(hex: &str, k: f32) -> String {
+    let h = hex.trim_start_matches('#');
+    let c = |i: usize| {
+        let v = f32::from(u8::from_str_radix(h.get(i..i + 2).unwrap_or("80"), 16).unwrap_or(128));
+        (v + (255.0 - v) * k) as u8
+    };
+    format!("#{:02x}{:02x}{:02x}", c(0), c(2), c(4))
+}
+
+/// The living path: three lanes of rounded pastel tiles floating towards the viewer,
+/// glowing beads between the lanes, soft rails with orbs on the edges, and gems.
 fn railway(out: &mut String, l: &Look, coins: bool) {
-    let (top_l, top_r) = (186.0, 214.0);
-    let (bot_l, bot_r) = (-120.0, 520.0);
+    let (top_l, top_r) = (188.0, 212.0);
+    let (bot_l, bot_r) = (58.0, 342.0);
     let bottom = 300.0;
     let lerp = |a: f32, b: f32, t: f32| a + (b - a) * t;
     let x_at = |f: f32, t: f32| lerp(lerp(top_l, top_r, f), lerp(bot_l, bot_r, f), t);
     let y_at = |t: f32| HORIZON + (bottom - HORIZON) * t;
+    let colors = [pastel(l.far, 0.55), pastel(l.mid, 0.6), pastel(l.sun, 0.35)];
+    // The slab under the path, seen on its sides.
     let _ = write!(
         out,
-        r##"<path d="M{top_l} {HORIZON} L{top_r} {HORIZON} L{bot_r} {bottom} L{bot_l} {bottom} Z" fill="{}"/>"##,
-        l.ballast
+        r##"<path d="M{top_l} {HORIZON} L{bot_l} {bottom} L{} {bottom} L{} {} Z" fill="{}" opacity=".55"/><path d="M{top_r} {HORIZON} L{bot_r} {bottom} L{} {bottom} L{} {} Z" fill="{}" opacity=".55"/>"##,
+        bot_l - 40.0,
+        top_l - 1.0,
+        HORIZON + 4.0,
+        l.mid,
+        bot_r + 40.0,
+        top_r + 1.0,
+        HORIZON + 4.0,
+        l.mid
     );
-    // Sleepers, closer together towards the horizon.
-    let mut out_s = String::new();
-    for k in 0..26 {
-        let t = (k as f32 / 25.0).powf(2.1);
-        let y = y_at(t);
-        let thick = 0.6 + t * 6.0;
+    // Rows of tiles, smaller towards the horizon.
+    let rows = 11;
+    let mut tiles = String::new();
+    for k in 0..rows {
+        let t0 = (k as f32 / rows as f32).powf(1.6);
+        let t1 = ((k + 1) as f32 / rows as f32).powf(1.6);
+        let gap = (t1 - t0) * 0.06;
         for lane in 0..3 {
-            let f0 = lane as f32 / 3.0 + 0.03;
-            let f1 = (lane + 1) as f32 / 3.0 - 0.03;
+            let f0 = lane as f32 / 3.0 + 0.012;
+            let f1 = (lane + 1) as f32 / 3.0 - 0.012;
+            let (ya, yb) = (y_at(t0 + gap), y_at(t1 - gap));
+            let c = &colors[(k + lane) % 3];
             let _ = write!(
-                out_s,
-                r##"<path d="M{:.1} {:.1} L{:.1} {:.1} L{:.1} {:.1} L{:.1} {:.1} Z" fill="{}"/>"##,
-                x_at(f0, t),
-                y,
-                x_at(f1, t),
-                y,
-                x_at(f1, t),
-                y + thick,
-                x_at(f0, t),
-                y + thick,
-                l.sleeper
+                tiles,
+                r##"<path d="M{:.1} {ya:.1} L{:.1} {ya:.1} L{:.1} {yb:.1} L{:.1} {yb:.1} Z" fill="{c}"/>"##,
+                x_at(f0, t0 + gap),
+                x_at(f1, t0 + gap),
+                x_at(f1, t1 - gap),
+                x_at(f0, t1 - gap)
+            );
+            // A glossy band across the tile.
+            let ym = (ya + yb) / 2.0;
+            let _ = write!(
+                tiles,
+                r##"<path d="M{:.1} {:.1} L{:.1} {:.1} L{:.1} {ym:.1} L{:.1} {ym:.1} Z" fill="#fff" opacity=".35"/>"##,
+                x_at(f0 + 0.04, t0 + gap * 2.0),
+                ya + (yb - ya) * 0.15,
+                x_at(f1 - 0.04, t0 + gap * 2.0),
+                ya + (yb - ya) * 0.15,
+                x_at(f1 - 0.06, (t0 + t1) / 2.0),
+                x_at(f0 + 0.06, (t0 + t1) / 2.0)
+            );
+        }
+        // Beads between the lanes.
+        for f in [1.0_f32 / 3.0, 2.0 / 3.0] {
+            let _ = write!(
+                tiles,
+                r##"<circle class="w-twinkle" style="--i:{}" cx="{:.1}" cy="{:.1}" r="{:.1}" fill="#fff6c8"/>"##,
+                k % 6,
+                x_at(f, t0),
+                y_at(t0),
+                0.6 + t0 * 3.2
             );
         }
     }
-    let _ = write!(out, r##"<g class="w-track">{out_s}</g>"##);
-    // Rails, with a shine.
-    for lane in 0..3 {
-        for r in [0.27_f32, 0.73] {
-            let f = (lane as f32 + r) / 3.0;
+    out.push_str(&tiles);
+    // Soft rails with glowing orbs.
+    for (f, side) in [(0.0_f32, -1.0_f32), (1.0, 1.0)] {
+        let _ = write!(
+            out,
+            r##"<path d="M{:.1} {HORIZON} L{:.1} {bottom}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>"##,
+            x_at(f, 0.0) + side * 2.0,
+            x_at(f, 1.0) + side * 10.0
+        );
+        for k in 0..5 {
+            let t = 0.12 + k as f32 * 0.2;
+            let (x, y) = (x_at(f, t) + side * (2.0 + t * 8.0), y_at(t));
+            let r = 1.5 + t * 6.0;
             let _ = write!(
                 out,
-                r##"<path d="M{:.1} {HORIZON} L{:.1} {bottom} L{:.1} {bottom} Z" fill="{}"/>"##,
-                x_at(f, 0.0),
-                x_at(f, 1.0) - 3.5,
-                x_at(f, 1.0) + 3.5,
-                l.rail
+                r##"<rect x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" rx="1" fill="#fff"/><circle class="w-pulse" cx="{x:.1}" cy="{:.1}" r="{r:.1}" fill="#fff1b0"/>"##,
+                x - r * 0.3,
+                y - r * 3.0,
+                r * 0.6,
+                r * 3.0,
+                y - r * 3.2
             );
         }
     }
-    let _ = write!(
-        out,
-        r##"<path class="w-glint" d="M{:.1} {HORIZON} L{:.1} {bottom}" stroke="#fff" stroke-width="2" stroke-dasharray="6 60"/>"##,
-        x_at(0.5 + 0.27 / 3.0, 0.0),
-        x_at(0.5 + 0.27 / 3.0, 1.0)
-    );
     if coins {
+        // Gems on the right lane.
         for i in 0..5 {
             let t = 0.12 + i as f32 * 0.16;
             let (x, y) = (x_at(5.0 / 6.0, t), y_at(t) - 6.0 - t * 18.0);
             let r = 2.0 + t * 9.0;
             let _ = write!(
                 out,
-                r##"<g class="w-coin" style="--i:{i};transform-origin:{x:.0}px {y:.0}px"><circle cx="{x:.1}" cy="{y:.1}" r="{r:.1}" fill="#e0a400"/><circle cx="{x:.1}" cy="{y:.1}" r="{:.1}" fill="#ffd23f"/><circle cx="{:.1}" cy="{:.1}" r="{:.1}" fill="#fff" opacity=".7"/></g>"##,
-                r * 0.72,
-                x - r * 0.3,
-                y - r * 0.3,
-                r * 0.2
+                r##"<g class="w-coin" style="--i:{i};transform-origin:{x:.0}px {y:.0}px"><path d="M{x:.1} {:.1} L{:.1} {y:.1} L{x:.1} {:.1} L{:.1} {y:.1} Z" fill="#ffc93d"/><path d="M{x:.1} {:.1} L{:.1} {y:.1} L{x:.1} {y:.1} Z" fill="#fff1b0"/></g>"##,
+                y - r * 1.2,
+                x + r * 0.8,
+                y + r * 1.2,
+                x - r * 0.8,
+                y - r * 1.2,
+                x - r * 0.8
             );
         }
     }
@@ -713,29 +732,6 @@ pub fn world_svg(world: &World) -> String {
         HORIZON - 20.0
     );
     railway(&mut o, &l, true);
-    // Fences and lamps along the track.
-    for side in [-1.0_f32, 1.0] {
-        for k in 0..4 {
-            let t = 0.2 + k as f32 * 0.25;
-            let x = 200.0 + side * (40.0 + t * 250.0);
-            let y = HORIZON + (300.0 - HORIZON) * t;
-            let h = 10.0 + t * 46.0;
-            let _ = write!(
-                o,
-                r##"<rect x="{:.1}" y="{:.1}" width="{:.1}" height="{h:.1}" fill="#2b2440"/><rect x="{:.1}" y="{:.1}" width="{:.1}" height="{:.1}" fill="#2b2440"/><circle class="w-pulse" cx="{:.1}" cy="{:.1}" r="{:.1}" fill="#fff1b0"/>"##,
-                x - 0.8 - t,
-                y - h,
-                1.6 + t * 2.0,
-                x - side * (2.0 + t * 12.0) - (1.0 + t * 6.0),
-                y - h,
-                2.0 + t * 12.0,
-                1.0 + t * 2.0,
-                x - side * (2.0 + t * 12.0),
-                y - h + 2.0 + t * 2.0,
-                1.5 + t * 3.5
-            );
-        }
-    }
     details(&mut o, id);
     o.push_str("</svg>");
     o

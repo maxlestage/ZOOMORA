@@ -203,12 +203,8 @@ pub enum Fx {
 
 pub struct Theme {
     pub ground: u32,
-    pub ground2: u32,
-    pub ballast: u32,
-    pub sleeper: u32,
     pub curb: u32,
     pub palette: [u32; 4],
-    pub train: (u32, u32),
     pub sun: u32,
     pub prop: Prop,
     pub fx: (Fx, u32),
@@ -222,12 +218,8 @@ pub struct Theme {
 pub const THEMES: [Theme; 8] = [
     Theme {
         ground: 0x8fd99a,
-        ground2: 0xc9c2d9,
-        ballast: 0x6e6680,
-        sleeper: 0x7a5236,
         curb: 0xe8e2f2,
         palette: [0xff8fc0, 0x8f82ff, 0x6ec3ff, 0xffc94d],
-        train: (0xff4f93, 0xffffff),
         sun: 0xffe27a,
         prop: Prop::Buildings,
         fx: (Fx::Confetti, 0xffd23f),
@@ -238,12 +230,8 @@ pub const THEMES: [Theme; 8] = [
     },
     Theme {
         ground: 0xffc2e2,
-        ground2: 0xfff0d6,
-        ballast: 0xa8674a,
-        sleeper: 0xfff4e6,
         curb: 0xffffff,
         palette: [0xff5fa2, 0x6ec3ff, 0x4fd8b0, 0xffd23f],
-        train: (0x6ec3ff, 0xffffff),
         sun: 0xffffff,
         prop: Prop::Candy,
         fx: (Fx::Fall, 0xff8fc0),
@@ -254,12 +242,8 @@ pub const THEMES: [Theme; 8] = [
     },
     Theme {
         ground: 0x2f8a5e,
-        ground2: 0x23704b,
-        ballast: 0x4a3b2a,
-        sleeper: 0x6b4a2b,
         curb: 0x5c7f5a,
         palette: [0xe63946, 0xff8a3d, 0xc9a7ff, 0x4fd8b0],
-        train: (0xffc94d, 0x2b2440),
         sun: 0xc9f7ff,
         prop: Prop::Forest,
         fx: (Fx::Float, 0xd4ff7a),
@@ -270,12 +254,8 @@ pub const THEMES: [Theme; 8] = [
     },
     Theme {
         ground: 0xf4faff,
-        ground2: 0xe1eefa,
-        ballast: 0x93a9c2,
-        sleeper: 0x6b4a2b,
         curb: 0xffffff,
         palette: [0x2f8f6b, 0x3aa37a, 0xcfe6ff, 0xffffff],
-        train: (0xe63946, 0xffffff),
         sun: 0xffffff,
         prop: Prop::Snow,
         fx: (Fx::Fall, 0xffffff),
@@ -286,12 +266,8 @@ pub const THEMES: [Theme; 8] = [
     },
     Theme {
         ground: 0xffe2a0,
-        ground2: 0xf5d18a,
-        ballast: 0xcfa46a,
-        sleeper: 0x8b5a2b,
         curb: 0xfff3d6,
         palette: [0x2fbf71, 0x8b5a2b, 0xff8a3d, 0x29c2ff],
-        train: (0xff8a3d, 0xffffff),
         sun: 0xffd23f,
         prop: Prop::Palms,
         fx: (Fx::Rise, 0xffffff),
@@ -302,12 +278,8 @@ pub const THEMES: [Theme; 8] = [
     },
     Theme {
         ground: 0x2a1a5e,
-        ground2: 0x221449,
-        ballast: 0x3b2a8c,
-        sleeper: 0x6ef0ff,
         curb: 0x8f82ff,
         palette: [0xff8fc0, 0x6ec3ff, 0xffd23f, 0x4fd8b0],
-        train: (0x8f82ff, 0x6ef0ff),
         sun: 0xff8fc0,
         prop: Prop::Space,
         fx: (Fx::Twinkle, 0xffffff),
@@ -318,12 +290,8 @@ pub const THEMES: [Theme; 8] = [
     },
     Theme {
         ground: 0x2e2045,
-        ground2: 0x261a3a,
-        ballast: 0x3d2b55,
-        sleeper: 0x4a3326,
         curb: 0x5e4a7a,
         palette: [0xff8a3d, 0x4a3b6b, 0x7c6a9e, 0x9be15d],
-        train: (0x7c6a9e, 0xff8a3d),
         sun: 0xfff4c2,
         prop: Prop::Spooky,
         fx: (Fx::Float, 0xff8a3d),
@@ -334,12 +302,8 @@ pub const THEMES: [Theme; 8] = [
     },
     Theme {
         ground: 0xf2d38e,
-        ground2: 0xe6c47b,
-        ballast: 0x2a7fb5,
-        sleeper: 0xf7e7c0,
         curb: 0x7fd6e6,
         palette: [0xff7aa2, 0xffa64d, 0xc9a7ff, 0x4fd8b0],
-        train: (0xffd23f, 0x2a7fb5),
         sun: 0xbff3ff,
         prop: Prop::Coral,
         fx: (Fx::Rise, 0xffffff),
@@ -355,8 +319,19 @@ pub const THEMES: [Theme; 8] = [
 /// Length of a piece of track.
 pub const CHUNK: f32 = 16.0;
 
-/// A piece of railway with three tracks: ballast, sleepers, rails, the walls on the
-/// sides, fences, lamps and the edge of the ground. It runs from `z = 0` to `-CHUNK`.
+/// A lighter tint of a color.
+pub fn light(color: u32, k: f32) -> u32 {
+    let c = |shift: u32| {
+        let v = ((color >> shift) & 0xff) as f32;
+        ((v + (255.0 - v) * k) as u32) << shift
+    };
+    c(16) | c(8) | c(0)
+}
+
+/// A piece of the living path: three lanes of rounded, colourful tiles floating in the
+/// sky, glowing beads between the lanes, soft rails on the edges and the rock it grows
+/// from underneath. It runs from `z = 0` to `-CHUNK`; the top of the tiles is at
+/// `y = PATH_Y`.
 pub fn track_chunk(
     scene: &mut Scene,
     shapes: &Shapes,
@@ -366,306 +341,121 @@ pub fn track_chunk(
 ) -> ObjectId {
     let mut k = Kit::new(shapes);
     let tex = &shapes.tex;
-    let ballast = textured(theme.ballast, 0.95, &tex.gravel);
-    let ballast2 = textured(dim(theme.ballast, 0.82), 0.95, &tex.gravel);
-    let sleeper = textured(theme.sleeper, 0.8, &tex.wood);
-    let rail = metal(0xd9dde6, 0.3);
-    let rail_base = metal(0x6c6f78, 0.5);
-    let curb = textured(theme.curb, 0.7, &tex.concrete);
-    let curb2 = textured(dim(theme.curb, 0.85), 0.7, &tex.concrete);
-    let side = textured(theme.ground2, 0.9, &tex.paving);
-    let dark = mat(0x2b2440, 0.6);
-    let glow = lamp(theme.lamp);
+    let tiles = [
+        textured(light(theme.palette[0], 0.45), 0.6, &tex.concrete),
+        textured(light(theme.palette[1], 0.45), 0.6, &tex.concrete),
+        textured(light(theme.palette[2], 0.5), 0.6, &tex.concrete),
+    ];
+    let shine = mat(0xffffff, 0.3).opacity(0.35).transparent(true);
+    let rock = textured(dim(theme.hills, 0.75), 0.95, &tex.gravel);
+    let rock2 = textured(dim(theme.hills, 0.6), 0.95, &tex.gravel);
+    let rail = mat(light(theme.curb, 0.2), 0.4);
+    let bead = lamp(theme.lamp);
     let half = -CHUNK / 2.0;
-    for l in [-1.0_f32, 0.0, 1.0] {
-        let x = l * lane;
-        // The bed of gravel, with a darker strip in the middle.
-        k.add(
-            &ballast,
-            Sh::Cube,
-            [x, 0.05, half],
-            [lane * 0.96, 0.12, CHUNK],
-            [0.0; 3],
-            false,
-        );
-        k.add(
-            &ballast2,
-            Sh::Cube,
-            [x, 0.11, half],
-            [lane * 0.55, 0.02, CHUNK],
-            [0.0; 3],
-            false,
-        );
-        // Sleepers.
-        let mut z = -0.45;
-        while z > -CHUNK {
+    let rows = (CHUNK / 2.0) as usize;
+    for row in 0..rows {
+        let z = -1.0 - row as f32 * 2.0;
+        for (l, li) in [-1.0_f32, 0.0, 1.0].into_iter().zip(0..) {
+            let x = l * lane;
+            let m = &tiles[(row + li + seed as usize) % 3];
             k.add(
-                &sleeper,
+                m,
                 Sh::Cube,
-                [x, 0.16, z],
-                [1.7, 0.09, 0.3],
+                [x, PATH_Y - 0.22, z],
+                [lane - 0.14, 0.44, 1.86],
                 [0.0; 3],
                 false,
             );
-            z -= 0.9;
+            // A rounded, glossy top.
+            k.add(
+                &shine,
+                Sh::Cube,
+                [x, PATH_Y + 0.005, z],
+                [lane - 0.5, 0.01, 1.4],
+                [0.0; 3],
+                false,
+            );
         }
-        // Two rails on their base plates.
-        for r in [-0.55, 0.55] {
+        // Beads between the lanes.
+        for l in [-0.5_f32, 0.5] {
             k.add(
-                &rail_base,
-                Sh::Cube,
-                [x + r, 0.22, half],
-                [0.16, 0.04, CHUNK],
-                [0.0; 3],
-                false,
-            );
-            k.add(
-                &rail,
-                Sh::Cube,
-                [x + r, 0.27, half],
-                [0.08, 0.08, CHUNK],
+                &bead,
+                Sh::Low,
+                [l * lane, PATH_Y + 0.04, z + 1.0],
+                [0.09, 0.06, 0.09],
                 [0.0; 3],
                 false,
             );
         }
     }
-    // Low separators between the tracks, with reflectors.
-    for l in [-0.5_f32, 0.5] {
+    // The slab under the tiles and the rock hanging below.
+    k.add(
+        &rock,
+        Sh::Cube,
+        [0.0, PATH_Y - 0.75, half],
+        [lane * 3.0 + 0.6, 0.7, CHUNK],
+        [0.0; 3],
+        false,
+    );
+    for i in 0..3u32 {
+        let z = -2.5 - i as f32 * 5.5 - rnd(seed * 7 + i) * 1.5;
+        let x = (rnd(seed * 11 + i) - 0.5) * lane * 2.0;
+        let h = 2.5 + rnd(seed * 13 + i) * 3.0;
         k.add(
-            &curb2,
-            Sh::Cube,
-            [l * lane, 0.1, half],
-            [0.16, 0.2, CHUNK],
-            [0.0; 3],
+            if i % 2 == 0 { &rock } else { &rock2 },
+            Sh::Cone,
+            [x, PATH_Y - 1.1 - h / 2.0, z],
+            [1.6, h, 1.6],
+            [PI, 0.0, 0.0],
             false,
         );
-        let mut z = -1.0;
-        while z > -CHUNK {
-            k.add(
-                &glow,
-                Sh::Cube,
-                [l * lane, 0.22, z],
-                [0.08, 0.05, 0.25],
-                [0.0; 3],
-                false,
-            );
-            z -= 4.0;
-        }
     }
-    // The walls along the track, the side paths, fences and lamps.
+    // Soft rails on the edges, with glowing posts.
+    let edge = lane * 1.5 + 0.18;
     for s in [-1.0_f32, 1.0] {
-        let wall = s * (lane * 1.5 + 0.25);
         k.add(
-            &curb,
-            Sh::Cube,
-            [wall, 0.35, half],
-            [0.5, 0.7, CHUNK],
-            [0.0; 3],
+            &rail,
+            Sh::Cyl,
+            [s * edge, PATH_Y + 0.22, half],
+            [0.16, CHUNK, 0.16],
+            [FRAC_PI_2, 0.0, 0.0],
             true,
         );
-        k.add(
-            &curb2,
-            Sh::Cube,
-            [wall, 0.72, half],
-            [0.62, 0.06, CHUNK],
-            [0.0; 3],
-            false,
-        );
-        k.add(
-            &side,
-            Sh::Cube,
-            [s * (lane * 1.5 + 2.0), 0.02, half],
-            [3.0, 0.06, CHUNK],
-            [0.0; 3],
-            false,
-        );
-        // Fence: posts and two rails.
-        let fence_x = s * (lane * 1.5 + 3.4);
-        let mut z = 0.0;
-        while z > -CHUNK {
+        for z in [-2.0_f32, -6.0, -10.0, -14.0] {
             k.add(
-                &dark,
-                Sh::Cube,
-                [fence_x, 0.5, z - 0.5],
-                [0.07, 1.0, 0.07],
-                [0.0; 3],
-                false,
-            );
-            z -= 2.0;
-        }
-        for y in [0.45, 0.85] {
-            k.add(
-                &dark,
-                Sh::Cube,
-                [fence_x, y, half],
-                [0.04, 0.05, CHUNK],
-                [0.0; 3],
-                false,
-            );
-        }
-        // A lamp post every 8 m.
-        for (i, z) in [-4.0_f32, -12.0].into_iter().enumerate() {
-            let px = s * (lane * 1.5 + 0.8);
-            k.add(
-                &dark,
+                &rail,
                 Sh::Cyl,
-                [px, 2.1, z],
-                [0.07, 4.2, 0.07],
-                [0.0; 3],
-                true,
-            );
-            k.add(
-                &dark,
-                Sh::Cyl,
-                [px - s * 0.45, 4.15, z],
-                [0.05, 0.9, 0.05],
-                [0.0, 0.0, FRAC_PI_2],
-                false,
-            );
-            k.add(
-                &dark,
-                Sh::Cube,
-                [px - s * 0.9, 4.05, z],
-                [0.38, 0.12, 0.26],
+                [s * edge, PATH_Y + 0.2, z],
+                [0.12, 0.5, 0.12],
                 [0.0; 3],
                 false,
             );
             k.add(
-                &glow,
-                Sh::Cube,
-                [px - s * 0.9, 3.97, z],
-                [0.3, 0.05, 0.2],
-                [0.0; 3],
-                false,
-            );
-            if rnd(seed * 3 + i as u32) > 0.5 {
-                // A little sign on the post.
-                k.add(
-                    &lamp(theme.palette[(seed as usize + i) % 4]),
-                    Sh::Cube,
-                    [px, 2.4, z + 0.05],
-                    [0.04, 0.5, 0.7],
-                    [0.0; 3],
-                    false,
-                );
-            }
-        }
-        // Murals on the inner face of the wall, cables on top.
-        let face = s * (lane * 1.5 + 0.25 - 0.26);
-        for m in 0..3u32 {
-            let r = rnd(seed * 41 + m * 7 + if s > 0.0 { 3 } else { 0 });
-            if r < 0.35 {
-                continue;
-            }
-            let z = -2.5 - m as f32 * 5.0 - r;
-            let c1 = theme.palette[((r * 9.0) as usize) % 4];
-            let c2 = theme.palette[((r * 13.0) as usize + 1) % 4];
-            let paint = MeshStandardMaterial::new()
-                .color(c1)
-                .emissive(dim(c1, 0.25))
-                .roughness(0.6);
-            k.add(
-                &paint,
-                Sh::Cube,
-                [face, 0.38, z],
-                [0.02, 0.5, 2.2],
-                [0.0; 3],
-                false,
-            );
-            k.add(
-                &mat(c2, 0.5),
-                Sh::Low,
-                [face - s * 0.01, 0.42, z - 0.4],
-                [0.02, 0.18, 0.4],
-                [0.0; 3],
-                false,
-            );
-            k.add(
-                &mat(0xffffff, 0.5),
-                Sh::Low,
-                [face - s * 0.015, 0.36, z + 0.5],
-                [0.02, 0.12, 0.3],
+                &bead,
+                Sh::Sphere,
+                [s * edge, PATH_Y + 0.55, z],
+                [0.16; 3],
                 [0.0; 3],
                 false,
             );
         }
-        k.add(
-            &mat(0x3a3450, 0.6),
-            Sh::Cube,
-            [s * (lane * 1.5 + 0.42), 0.8, half],
-            [0.12, 0.08, CHUNK],
-            [0.0; 3],
-            false,
-        );
-        k.add(
-            &mat(0xff8a3d, 0.6),
-            Sh::Cyl,
-            [s * (lane * 1.5 + 0.12), 0.79, half],
-            [0.04, CHUNK, 0.04],
-            [FRAC_PI_2, 0.0, 0.0],
-            false,
-        );
-        // A signal with red and green lights.
-        let sx = s * (lane * 1.5 + 0.25);
-        k.add(
-            &dark,
-            Sh::Cyl,
-            [sx, 1.4, -14.0],
-            [0.05, 1.4, 0.05],
-            [0.0; 3],
-            false,
-        );
-        k.add(
-            &dark,
-            Sh::Cube,
-            [sx, 2.2, -14.0],
-            [0.22, 0.6, 0.18],
-            [0.0; 3],
-            false,
-        );
-        k.add(
-            &lamp(0xff3d5a),
-            Sh::Low,
-            [sx, 2.38, -13.9],
-            [0.06; 3],
-            [0.0; 3],
-            false,
-        );
-        k.add(
-            &lamp(0x4fe08a),
-            Sh::Low,
-            [sx, 2.08, -13.9],
-            [0.06; 3],
-            [0.0; 3],
-            false,
-        );
-        // Bushes and flowers on the path.
-        for i in 0..4 {
-            let r = rnd(seed * 17 + i + if s > 0.0 { 50 } else { 0 });
-            let bz = -2.0 - i as f32 * 4.0 - r;
-            let bx = s * (lane * 1.5 + 2.4 + r * 0.8);
-            let leaf = mat(dim(theme.ground, 0.8), 0.9);
+        // Little flowers or crystals growing on the edge.
+        for i in 0..3u32 {
+            let z = -1.0 - i as f32 * 5.0 - rnd(seed * 5 + i) * 2.0;
+            let c = theme.palette[(i as usize + seed as usize) % 4];
             k.add(
-                &leaf,
+                &mat(dim(theme.ground, 0.85), 0.9),
                 Sh::Low,
-                [bx, 0.35, bz],
-                [0.55, 0.42, 0.55],
+                [s * (edge + 0.35), PATH_Y - 0.1, z],
+                [0.4, 0.3, 0.5],
                 [0.0; 3],
-                true,
+                false,
             );
             k.add(
-                &leaf,
+                &lamp(c),
                 Sh::Low,
-                [bx + 0.35, 0.28, bz + 0.2],
-                [0.38, 0.3, 0.38],
-                [0.0; 3],
-                true,
-            );
-            k.add(
-                &lamp(theme.palette[i as usize % 4]),
-                Sh::Low,
-                [bx, 0.72, bz + 0.1],
-                [0.09; 3],
+                [s * (edge + 0.35), PATH_Y + 0.2, z],
+                [0.1; 3],
                 [0.0; 3],
                 false,
             );
@@ -673,6 +463,9 @@ pub fn track_chunk(
     }
     k.finish(scene, None)
 }
+
+/// The height of the top of the path.
+pub const PATH_Y: f32 = 0.3;
 
 pub fn dim(color: u32, k: f32) -> u32 {
     let c = |shift: u32| ((((color >> shift) & 0xff) as f32 * k).min(255.0) as u32) << shift;
@@ -730,6 +523,7 @@ pub fn prop(scene: &mut Scene, shapes: &Shapes, theme: &Theme, seed: u32, side: 
         Prop::Coral => reef(&mut k, theme, seed),
     }
     extras(&mut k, theme, seed, f);
+    island(&mut k, theme, seed);
     let _ = pick;
     k.finish(scene, None)
 }
@@ -985,6 +779,62 @@ fn building(k: &mut Kit, theme: &Theme, seed: u32, f: f32) {
             [0.0, h + 2.25, 0.0],
             [0.08; 3],
             [0.0; 3],
+            false,
+        );
+    }
+}
+
+/// The floating island every piece of scenery stands on: a grassy top, a rocky cone
+/// underneath, pebbles floating around.
+fn island(k: &mut Kit, theme: &Theme, seed: u32) {
+    let r = |n: u32| rnd(seed * 71 + n);
+    let top = textured(theme.ground, 0.9, &k.shapes.tex.grass);
+    let edge = textured(dim(theme.ground, 0.82), 0.9, &k.shapes.tex.grass);
+    let rock = textured(dim(theme.hills, 0.75), 0.95, &k.shapes.tex.gravel);
+    let rock2 = textured(dim(theme.hills, 0.6), 0.95, &k.shapes.tex.gravel);
+    let radius = 5.2 + r(1) * 1.2;
+    k.add(
+        &top,
+        Sh::Cyl,
+        [0.0, -0.2, 0.0],
+        [radius, 0.4, radius],
+        [0.0; 3],
+        false,
+    );
+    k.add(
+        &edge,
+        Sh::Torus,
+        [0.0, -0.22, 0.0],
+        [radius, radius, 0.9],
+        [FRAC_PI_2, 0.0, 0.0],
+        false,
+    );
+    k.add(
+        &rock,
+        Sh::Cone,
+        [0.0, -3.4, 0.0],
+        [radius * 0.95, 6.0, radius * 0.95],
+        [PI, 0.0, 0.0],
+        false,
+    );
+    k.add(
+        &rock2,
+        Sh::Cone,
+        [radius * 0.35, -4.2, radius * 0.2],
+        [radius * 0.45, 5.0, radius * 0.45],
+        [PI, 0.0, 0.0],
+        false,
+    );
+    for i in 0..3u32 {
+        let a = r(i + 5) * TAU;
+        let d = radius + 1.0 + r(i + 9) * 1.5;
+        let sz = 0.4 + r(i + 13) * 0.5;
+        k.add(
+            &rock,
+            Sh::Low,
+            [a.cos() * d, -1.5 - r(i + 17) * 2.0, a.sin() * d],
+            [sz, sz * 0.8, sz],
+            [r(i), r(i + 1), 0.0],
             false,
         );
     }
@@ -2226,57 +2076,46 @@ fn reef(k: &mut Kit, theme: &Theme, seed: u32) {
     );
 }
 
-/// Mountains, hills or a skyline far away, that never move.
+/// Floating islands far away, that never move.
 pub fn horizon(scene: &mut Scene, shapes: &Shapes, theme: &Theme) {
     let mut k = Kit::new(shapes);
-    let c = mat(theme.hills, 0.95);
-    let c2 = mat(dim(theme.hills, 0.82), 0.95);
-    for i in 0..26u32 {
-        let x = (i as f32 - 13.0) * 9.0 + rnd(i) * 4.0;
-        let z = -120.0 - rnd(i + 30) * 30.0;
-        if theme.prop == Prop::Buildings {
-            let h = 8.0 + rnd(i + 60) * 22.0;
+    let top = mat(light(theme.ground, 0.15), 0.95);
+    let rock = mat(light(theme.hills, 0.2), 0.95);
+    let rock2 = mat(light(theme.hills, 0.35), 0.95);
+    for i in 0..18u32 {
+        let x = (i as f32 - 9.0) * 16.0 + rnd(i) * 8.0;
+        let z = -110.0 - rnd(i + 30) * 50.0;
+        let y = -4.0 + rnd(i + 40) * 14.0;
+        let w = 5.0 + rnd(i + 50) * 9.0;
+        k.add(&top, Sh::Cyl, [x, y, z], [w, 0.8, w], [0.0; 3], false);
+        k.add(
+            if i % 2 == 0 { &rock } else { &rock2 },
+            Sh::Cone,
+            [x, y - w * 0.8, z],
+            [w * 0.95, w * 1.6, w * 0.95],
+            [PI, 0.0, 0.0],
+            false,
+        );
+        // A tree, a tower or a crystal on top.
+        let c = theme.palette[i as usize % 4];
+        if i % 3 == 0 {
             k.add(
-                if i % 2 == 0 { &c } else { &c2 },
-                Sh::Cube,
-                [x, h / 2.0, z],
-                [6.0 + rnd(i + 90) * 4.0, h, 6.0],
-                [0.0; 3],
-                false,
-            );
-            for row in 0..(h / 3.0) as u32 {
-                if rnd(i * 7 + row) > 0.5 {
-                    k.add(
-                        &lamp(0xfff1a8),
-                        Sh::Cube,
-                        [x, 2.0 + row as f32 * 3.0, z + 3.05],
-                        [3.0, 0.5, 0.05],
-                        [0.0; 3],
-                        false,
-                    );
-                }
-            }
-        } else {
-            let h = 12.0 + rnd(i + 60) * 20.0;
-            let w = 14.0 + rnd(i + 90) * 10.0;
-            k.add(
-                if i % 2 == 0 { &c } else { &c2 },
+                &mat(light(c, 0.2), 0.8),
                 Sh::Cone,
-                [x, h / 2.0 - 1.0, z],
-                [w, h, w],
+                [x, y + w * 0.5, z],
+                [w * 0.3, w, w * 0.3],
                 [0.0; 3],
                 false,
             );
-            if theme.prop == Prop::Snow || rnd(i + 5) > 0.7 {
-                k.add(
-                    &mat(0xffffff, 0.8),
-                    Sh::Cone,
-                    [x, h * 0.86 - 1.0, z],
-                    [w * 0.3, h * 0.28, w * 0.3],
-                    [0.0; 3],
-                    false,
-                );
-            }
+        } else {
+            k.add(
+                &mat(light(c, 0.25), 0.8),
+                Sh::Sphere,
+                [x, y + w * 0.3, z],
+                [w * 0.35; 3],
+                [0.0; 3],
+                false,
+            );
         }
     }
     k.finish(scene, None);
@@ -2284,199 +2123,178 @@ pub fn horizon(scene: &mut Scene, shapes: &Shapes, theme: &Theme) {
 
 // ----- Things on the track ------------------------------------------------------------------
 
-/// A train car: body, rounded roof, windows, doors, stripe, lights, bogies. Its front
-/// is at `z = 0`, it runs back to `z = -len`.
+/// The lane blocker: a giant, friendly caterpillar walking along the lane. Its head is
+/// at `z = 0`, its body goes back to `z = -len`.
 pub fn train(scene: &mut Scene, shapes: &Shapes, theme: &Theme, len: f32) -> ObjectId {
     let mut k = Kit::new(shapes);
-    let body = MeshStandardMaterial::new()
-        .color(theme.train.0)
-        .roughness(0.35)
-        .metalness(0.25)
-        .map(shapes.tex.panel.clone());
-    let band = mat(theme.train.1, 0.4);
-    let skirt = mat(0x3a3450, 0.6);
-    let glass = MeshStandardMaterial::new()
-        .color(0x1d2a4a)
-        .roughness(0.08)
-        .metalness(0.7);
-    let lit = lamp(0xcff3ff);
-    let chrome = metal(0xd9dde6, 0.25);
-    let dark = mat(0x22202c, 0.7);
-    let (w, h) = (1.95, 2.9);
-    let mid = -len / 2.0;
-    k.bx(&body, [0.0, 0.55 + h / 2.0, mid], [w, h, len]);
-    k.add(
-        &body,
-        Sh::Cyl,
-        [0.0, 0.55 + h, mid],
-        [w / 2.0, len, 0.38],
-        [FRAC_PI_2, 0.0, 0.0],
-        true,
-    );
-    k.bd(&skirt, [0.0, 0.62, mid], [w + 0.04, 0.3, len]);
-    k.bd(&band, [0.0, 1.35, mid], [w + 0.03, 0.22, len - 0.2]);
-    // Side windows and doors.
+    let (c1, c2) = (theme.palette[0], theme.palette[2]);
+    let skin = [
+        MeshStandardMaterial::new().color(c1).roughness(0.4),
+        MeshStandardMaterial::new()
+            .color(light(c2, 0.2))
+            .roughness(0.4),
+    ];
+    let ink = mat(0x2b2440, 0.4);
+    let segments = 5;
+    for i in 0..segments {
+        let z = -1.2 - i as f32 * (len - 2.2) / (segments - 1) as f32;
+        let r = if i == 0 { 1.25 } else { 1.12 - i as f32 * 0.05 };
+        let y = 0.25 + r + (i as f32 * 1.3).sin() * 0.12;
+        k.add(
+            &skin[i % 2],
+            Sh::Sphere,
+            [0.0, y, z],
+            [r * 0.9, r, r],
+            [0.0; 3],
+            true,
+        );
+        // Spots on the back and little feet.
+        k.add(
+            &mat(light(c1, 0.55), 0.4),
+            Sh::Low,
+            [0.35, y + r * 0.7, z - 0.1],
+            [0.28, 0.12, 0.28],
+            [0.0; 3],
+            false,
+        );
+        k.add(
+            &mat(light(c1, 0.55), 0.4),
+            Sh::Low,
+            [-0.4, y + r * 0.55, z + 0.3],
+            [0.2, 0.1, 0.2],
+            [0.0; 3],
+            false,
+        );
+        for s in [-1.0_f32, 1.0] {
+            k.add(
+                &ink,
+                Sh::Low,
+                [s * r * 0.6, 0.3, z],
+                [0.22, 0.16, 0.3],
+                [0.0; 3],
+                false,
+            );
+        }
+    }
+    // The face.
+    let (hy, hz) = (0.25 + 1.25, -1.2 + 1.18);
     for s in [-1.0_f32, 1.0] {
-        let x = s * (w / 2.0 + 0.015);
-        let mut z = -0.9;
-        let mut i = 0;
-        while z > -len + 0.8 {
-            if i % 3 == 1 {
-                k.bd(&dark, [x, 1.7, z], [0.03, 2.0, 0.95]);
-                k.bd(&glass, [x + s * 0.005, 2.15, z - 0.22], [0.03, 0.8, 0.36]);
-                k.bd(&glass, [x + s * 0.005, 2.15, z + 0.22], [0.03, 0.8, 0.36]);
-            } else {
-                k.bd(&glass, [x, 2.35, z], [0.03, 0.8, 0.85]);
-                k.bd(&lit, [x - s * 0.005, 2.35, z], [0.02, 0.72, 0.78]);
-            }
-            z -= 1.25;
-            i += 1;
-        }
-    }
-    // The front: windshield, sign, lights, bumper, coupler.
-    k.bd(&glass, [0.0, 2.45, 0.02], [w * 0.82, 0.95, 0.04]);
-    k.bd(&lamp(0xff9a3d), [0.0, 3.15, 0.03], [w * 0.6, 0.22, 0.04]);
-    for x in [-0.62, 0.62] {
         k.add(
-            &lamp(0xfff1b0),
-            Sh::Cyl,
-            [x, 1.05, 0.04],
-            [0.16, 0.06, 0.16],
-            [FRAC_PI_2, 0.0, 0.0],
-            false,
-        );
-        k.add(
-            &chrome,
-            Sh::Torus,
-            [x, 1.05, 0.05],
-            [0.18, 0.18, 0.18],
+            &mat(0xffffff, 0.2),
+            Sh::Sphere,
+            [s * 0.42, hy + 0.3, hz - 0.05],
+            [0.3, 0.34, 0.2],
             [0.0; 3],
             false,
         );
-        k.bd(&lamp(0xff4f6a), [x * 1.3, 1.5, 0.03], [0.14, 0.08, 0.04]);
-    }
-    k.bd(&chrome, [0.0, 0.55, 0.06], [w * 0.95, 0.16, 0.12]);
-    k.bd(&dark, [0.0, 0.45, 0.2], [0.3, 0.2, 0.3]);
-    // Bogies and wheels.
-    for z in [-1.4, -len + 1.4] {
-        k.bd(&dark, [0.0, 0.32, z], [w * 0.8, 0.3, 1.8]);
-        for dz in [-0.55, 0.55] {
-            for s in [-1.0_f32, 1.0] {
-                k.add(
-                    &dark,
-                    Sh::Cyl,
-                    [s * 0.78, 0.32, z + dz],
-                    [0.3, 0.12, 0.3],
-                    [0.0, 0.0, FRAC_PI_2],
-                    false,
-                );
-                k.add(
-                    &chrome,
-                    Sh::Cyl,
-                    [s * 0.84, 0.32, z + dz],
-                    [0.12, 0.02, 0.12],
-                    [0.0, 0.0, FRAC_PI_2],
-                    false,
-                );
-            }
-        }
-    }
-    // Roof units.
-    for z in [-2.0, -len + 2.0] {
-        k.bd(
-            &mat(0xd8d4e0, 0.6),
-            [0.0, 0.55 + h + 0.4, z],
-            [1.1, 0.3, 1.4],
-        );
         k.add(
-            &dark,
-            Sh::Cyl,
-            [0.0, 0.55 + h + 0.57, z],
-            [0.3, 0.04, 0.3],
+            &ink,
+            Sh::Sphere,
+            [s * 0.4, hy + 0.28, hz + 0.1],
+            [0.15, 0.18, 0.1],
             [0.0; 3],
             false,
         );
-    }
-    k.finish(scene, None)
-}
-
-/// A low barrier to jump: two feet, a striped board, reflectors and a blinking lamp.
-pub fn barrier(scene: &mut Scene, shapes: &Shapes) -> ObjectId {
-    let mut k = Kit::new(shapes);
-    let foot = mat(0x2b2440, 0.6);
-    for x in [-0.8, 0.8] {
         k.add(
-            &foot,
-            Sh::Cube,
-            [x, 0.45, 0.0],
-            [0.1, 0.9, 0.1],
-            [0.25, 0.0, 0.0],
-            true,
+            &lamp(0xffffff),
+            Sh::Low,
+            [s * 0.36, hy + 0.36, hz + 0.18],
+            [0.05; 3],
+            [0.0; 3],
+            false,
         );
         k.add(
-            &foot,
-            Sh::Cube,
-            [x, 0.45, 0.0],
-            [0.1, 0.9, 0.1],
-            [-0.25, 0.0, 0.0],
-            true,
+            &mat(0xff7aa2, 0.6),
+            Sh::Low,
+            [s * 0.75, hy - 0.05, hz - 0.15],
+            [0.18, 0.1, 0.06],
+            [0.0; 3],
+            false,
         );
-    }
-    for i in 0..6 {
-        let c = if i % 2 == 0 { 0xff3d7f } else { 0xffffff };
+        // Antennae.
         k.add(
-            &mat(c, 0.45),
-            Sh::Cube,
-            [-0.8 + i as f32 * 0.32, 0.78, 0.02],
-            [0.32, 0.4, 0.1],
-            [0.0, 0.0, -0.45],
-            true,
-        );
-    }
-    for x in [-0.6, 0.6] {
-        k.add(
-            &lamp(0xffd23f),
+            &ink,
             Sh::Cyl,
-            [x, 0.78, 0.09],
-            [0.06, 0.02, 0.06],
-            [FRAC_PI_2, 0.0, 0.0],
+            [s * 0.4, hy + 1.35, hz - 0.5],
+            [0.04, 0.8, 0.04],
+            [-0.4, 0.0, -s * 0.3],
+            false,
+        );
+        k.add(
+            &lamp(theme.palette[3]),
+            Sh::Sphere,
+            [s * 0.55, hy + 1.72, hz - 0.36],
+            [0.14; 3],
+            [0.0; 3],
             false,
         );
     }
     k.add(
-        &lamp(0xff9a3d),
-        Sh::Low,
-        [0.85, 1.08, 0.0],
-        [0.09; 3],
-        [0.0; 3],
+        &ink,
+        Sh::Torus,
+        [0.0, hy - 0.25, hz + 0.02],
+        [0.28, 0.2, 0.3],
+        [0.0, 0.0, PI],
         false,
     );
     k.finish(scene, None)
 }
 
-/// A high gantry to slide under: posts, a striped beam, a sign and lamps.
-pub fn gantry(scene: &mut Scene, shapes: &Shapes) -> ObjectId {
+/// The obstacle to jump: a bouncy log with rings and flowers.
+pub fn barrier(scene: &mut Scene, shapes: &Shapes) -> ObjectId {
     let mut k = Kit::new(shapes);
-    let post = metal(0x6c6f78, 0.4);
-    for x in [-1.0, 1.0] {
-        k.bx(&post, [x, 1.5, 0.0], [0.16, 3.0, 0.16]);
-        k.bd(&mat(0x2b2440, 0.6), [x, 0.05, 0.0], [0.4, 0.1, 0.4]);
-    }
-    for i in 0..8 {
-        let c = if i % 2 == 0 { 0xffd23f } else { 0x2b2440 };
-        k.bx(
-            &mat(c, 0.45),
-            [-0.875 + i as f32 * 0.25, 2.45, 0.0],
-            [0.25, 0.42, 0.2],
+    let wood = textured(0xc98b52, 0.7, &shapes.tex.wood);
+    let end = mat(0xf1c48a, 0.7);
+    k.add(
+        &wood,
+        Sh::Cyl,
+        [0.0, 0.45, 0.0],
+        [0.42, 1.7, 0.42],
+        [0.0, 0.0, FRAC_PI_2],
+        true,
+    );
+    for s in [-1.0_f32, 1.0] {
+        k.add(
+            &end,
+            Sh::Cyl,
+            [s * 0.86, 0.45, 0.0],
+            [0.4, 0.04, 0.4],
+            [0.0, 0.0, FRAC_PI_2],
+            false,
+        );
+        k.add(
+            &mat(0xc98b52, 0.7),
+            Sh::Torus,
+            [s * 0.86, 0.45, 0.0],
+            [0.24, 0.24, 0.2],
+            [0.0, FRAC_PI_2, 0.0],
+            false,
         );
     }
-    k.bd(&mat(0xffffff, 0.4), [0.0, 2.95, 0.0], [1.2, 0.5, 0.05]);
-    k.bd(&lamp(0xff4f6a), [0.0, 2.95, 0.03], [0.9, 0.12, 0.03]);
-    for x in [-0.6, 0.6] {
+    for (x, c) in [(-0.45_f32, 0xff5fa2), (0.45, 0x4fd8b0)] {
         k.add(
-            &lamp(0xff9a3d),
+            &mat(c, 0.4),
+            Sh::Torus,
+            [x, 0.45, 0.0],
+            [0.45, 0.45, 0.4],
+            [0.0, FRAC_PI_2, 0.0],
+            false,
+        );
+    }
+    for (i, x) in [-0.6_f32, -0.1, 0.35, 0.7].into_iter().enumerate() {
+        k.add(
+            &mat(0x3fae6a, 0.8),
             Sh::Low,
-            [x, 2.16, 0.1],
+            [x, 0.9, 0.05],
+            [0.16, 0.1, 0.16],
+            [0.0; 3],
+            false,
+        );
+        let c = [0xffd23f, 0xff8fc0, 0xffffff, 0x6ec3ff][i];
+        k.add(
+            &lamp(c),
+            Sh::Low,
+            [x, 1.0, 0.05],
             [0.08; 3],
             [0.0; 3],
             false,
@@ -2485,49 +2303,104 @@ pub fn gantry(scene: &mut Scene, shapes: &Shapes) -> ObjectId {
     k.finish(scene, None)
 }
 
-/// A coin: a golden disc with a rim and a star.
-pub fn coin(scene: &mut Scene, shapes: &Shapes) -> ObjectId {
+/// The obstacle to slide under: two glowing posts holding a string of rainbow bubbles.
+pub fn gantry(scene: &mut Scene, shapes: &Shapes) -> ObjectId {
     let mut k = Kit::new(shapes);
-    let gold = MeshStandardMaterial::new()
-        .color(0xffc93d)
-        .emissive(0x6a4400)
-        .metalness(0.8)
-        .roughness(0.22);
-    k.add(
-        &gold,
-        Sh::Cyl,
-        [0.0; 3],
-        [0.42, 0.08, 0.42],
-        [FRAC_PI_2, 0.0, 0.0],
-        true,
-    );
-    k.add(
-        &gold,
-        Sh::Torus,
-        [0.0; 3],
-        [0.42, 0.42, 0.45],
-        [0.0; 3],
-        false,
-    );
-    let star = lamp(0xfff1a8);
-    for i in 0..5 {
-        let a = i as f32 / 5.0 * TAU;
+    let post = mat(0xfff4fb, 0.35);
+    for x in [-0.95_f32, 0.95] {
         k.add(
-            &star,
-            Sh::Cone,
-            [a.sin() * 0.11, a.cos() * 0.11, 0.05],
-            [0.07, 0.2, 0.03],
-            [0.0, 0.0, -a],
+            &post,
+            Sh::Cyl,
+            [x, 1.0, 0.0],
+            [0.12, 2.0, 0.12],
+            [0.0; 3],
+            true,
+        );
+        k.add(
+            &post,
+            Sh::Cyl,
+            [x, 0.05, 0.0],
+            [0.3, 0.1, 0.3],
+            [0.0; 3],
             false,
         );
         k.add(
-            &star,
-            Sh::Cone,
-            [a.sin() * 0.11, a.cos() * 0.11, -0.05],
-            [0.07, 0.2, 0.03],
-            [0.0, 0.0, -a],
+            &lamp(0xffd23f),
+            Sh::Sphere,
+            [x, 2.1, 0.0],
+            [0.2; 3],
+            [0.0; 3],
             false,
         );
     }
+    k.add(
+        &mat(0xffffff, 0.4),
+        Sh::Cyl,
+        [0.0, 1.7, 0.0],
+        [0.03, 1.9, 0.03],
+        [0.0, 0.0, FRAC_PI_2],
+        false,
+    );
+    let colors = [0xff5fa2, 0xff8a3d, 0xffd23f, 0x4fd8b0, 0x6ec3ff, 0xc9a7ff];
+    for (i, c) in colors.into_iter().enumerate() {
+        let x = -0.72 + i as f32 * 0.288;
+        let bubble = MeshStandardMaterial::new()
+            .color(c)
+            .emissive(dim(c, 0.35))
+            .roughness(0.1)
+            .opacity(0.88)
+            .transparent(true);
+        k.add(
+            &bubble,
+            Sh::Sphere,
+            [x, 1.58, 0.0],
+            [0.2; 3],
+            [0.0; 3],
+            true,
+        );
+        k.add(
+            &lamp(0xffffff),
+            Sh::Low,
+            [x - 0.06, 1.65, 0.12],
+            [0.05; 3],
+            [0.0; 3],
+            false,
+        );
+    }
+    k.finish(scene, None)
+}
+
+/// A gem to collect: a golden crystal with a glowing heart.
+pub fn coin(scene: &mut Scene, shapes: &Shapes) -> ObjectId {
+    let mut k = Kit::new(shapes);
+    let gem = MeshStandardMaterial::new()
+        .color(0xffc93d)
+        .emissive(0x7a4a00)
+        .metalness(0.6)
+        .roughness(0.15);
+    k.add(
+        &gem,
+        Sh::Cone,
+        [0.0, 0.2, 0.0],
+        [0.34, 0.4, 0.34],
+        [0.0; 3],
+        true,
+    );
+    k.add(
+        &gem,
+        Sh::Cone,
+        [0.0, -0.2, 0.0],
+        [0.34, 0.4, 0.34],
+        [PI, 0.0, 0.0],
+        true,
+    );
+    k.add(
+        &lamp(0xfff1b0),
+        Sh::Low,
+        [0.0, 0.0, 0.0],
+        [0.2; 3],
+        [0.0; 3],
+        false,
+    );
     k.finish(scene, None)
 }
